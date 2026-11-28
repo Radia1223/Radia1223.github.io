@@ -137,6 +137,33 @@ kbd{
 }
 .status .right{margin-left:auto}
 
+/* 站内窗口（iframe 弹层） */
+.hwframe{
+  position:fixed;inset:0;z-index:80;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(30,25,18,.45);backdrop-filter:blur(2px);
+  padding:clamp(8px,2.5vw,28px);
+}
+.hwframe[hidden]{display:none}
+.hwframe .box{
+  width:100%;max-width:860px;height:min(88dvh,780px);
+  display:flex;flex-direction:column;
+  background:var(--paper);border:1px solid var(--line);
+  box-shadow:0 24px 60px rgba(0,0,0,.28);
+}
+.hwframe .bar{
+  display:flex;gap:10px;align-items:center;
+  padding:7px 10px;border-bottom:1px solid var(--line);
+  font-size:11.5px;color:var(--ink2);
+}
+.hwframe .bar .x{margin-left:auto;color:var(--faint);cursor:pointer}
+.hwframe .bar .x:hover{color:var(--zhu)}
+.hwframe iframe{flex:1;width:100%;border:0;background:#fff}
+.hwframe .tip{
+  padding:6px 10px;border-top:1px solid var(--line);
+  font-size:11px;color:var(--faint);
+}
+
 @media (max-width:720px){
   .app{padding:0 14px}
   .head{padding-top:20px}
@@ -177,12 +204,27 @@ kbd{
   </footer>
 </main>
 
+<div class="hwframe" id="hwframe" hidden>
+  <div class="box">
+    <div class="bar">
+      <span id="frametitle">~/</span>
+      <span class="x" id="frameclose">[ esc 关闭 ]</span>
+    </div>
+    <iframe id="hwiframe" title="上传作业" src="about:blank"></iframe>
+    <div class="tip">提示：在本窗口内点一下再按 Ctrl+V 可粘贴截图；直接在主站页面按 Ctrl+V 也可以</div>
+  </div>
+</div>
+
 <script>
 /* =====================================================================
    内容：改站里的东西只改这一块
    条目 t：doc 站内文字 / ext 外链（u）/ wip 还没做
    ===================================================================== */
 const DB = [
+  { label:'学校', items:[
+    { n:'查看作业', t:'ext', d:'最新一张作业截图，附上传时间', u:'https://homework-drop-83356.app.workbuddy.host/?sharecode=VG5O63FJ25' },
+    { n:'上传作业', t:'frame', d:'站内窗口上传，支持 Ctrl+V 直接贴截图', u:'https://homework-drop-83356.app.workbuddy.host/upload.html?sharecode=VG5O63FJ25' }
+  ]},
   { label:'关于', items:[
     { n:'我是谁', t:'doc', body:[] },
     { n:'现在', t:'doc', body:[] }
@@ -261,6 +303,9 @@ function renderDetail(){
   if (it.t === 'ext'){
     dbodyEl.innerHTML = `<p>${esc(it.d || '')}</p>
       <p class="mu">${it.u ? '↵ 在浏览器打开' : '还没填链接'}</p>`;
+  } else if (it.t === 'frame'){
+    dbodyEl.innerHTML = `<p>${esc(it.d || '')}</p>
+      <p class="mu">↵ 在站内打开</p>`;
   } else {
     dbodyEl.innerHTML = (it.body || ['（还没写）']).map(t => `<p>${esc(t)}</p>`).join('');
   }
@@ -274,13 +319,55 @@ function activate(){
   if (!f) return;
   if (f.type === 'cat'){ openSet[f.g] = !openSet[f.g]; render(); return; }
   const it = DB[f.g].items[f.r];
+  if (it.t === 'frame'){ openFrame(it); return; }
   if (it.t === 'ext' && it.u) window.open(it.u,'_blank','noopener');
 }
+
+/* ===== 站内窗口（上传作业） ===== */
+const HW_ORIGIN = 'https://homework-drop-83356.app.workbuddy.host';
+let frameOpen = false;
+
+function openFrame(it){
+  $('#frametitle').textContent = '~/' + (it.n || '窗口');
+  $('#hwiframe').src = it.u;
+  $('#hwframe').hidden = false;
+  frameOpen = true;
+}
+function closeFrame(){
+  $('#hwframe').hidden = true;
+  $('#hwiframe').src = 'about:blank';
+  frameOpen = false;
+  appEl.focus({ preventScroll:true });
+}
+$('#frameclose').addEventListener('click', closeFrame);
+$('#hwframe').addEventListener('click', e => { if (e.target.id === 'hwframe') closeFrame(); });
+
+/* 焦点在主站时按 Ctrl+V：把剪贴板图片转发给站内上传窗口 */
+document.addEventListener('paste', e => {
+  if (!frameOpen) return;
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const it of items){
+    if (it.type && it.type.startsWith('image/')){
+      const f = it.getAsFile();
+      if (f){
+        $('#hwiframe').contentWindow.postMessage(
+          { type: 'hw-paste', blob: f }, HW_ORIGIN);
+        e.preventDefault();
+      }
+      return;
+    }
+  }
+});
 
 /* ===== 键盘 ===== */
 document.addEventListener('keydown', e => {
   if (bootRunning){ skipBoot(); return; }
   const k = e.key;
+  if (frameOpen){                       // 站内窗口打开时，键盘只管关窗
+    if (k === 'Escape'){ e.preventDefault(); closeFrame(); }
+    return;
+  }
   if (k === 'ArrowDown' || k === 'j'){ e.preventDefault(); move(1); }
   else if (k === 'ArrowUp' || k === 'k'){ e.preventDefault(); move(-1); }
   else if (k === 'Enter' || k === ' '){ e.preventDefault(); activate(); }
