@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上传作业 · 蓝桥春雪</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<div class="app" id="app" tabindex="-1">
+  <header class="head">
+    <div class="crumb"><a href="../index.html">蓝桥春雪</a> / 学校 / 上传作业</div>
+    <h1 class="title">上传作业<span class="dot"></span></h1>
+    <div class="sub">github 仓库当云盘 · 图片只存一张（最新） · 历史在 git 里</div>
+    <div class="rule"></div>
+  </header>
+
+  <main class="body">
+    <div class="kv" id="cfginfo"></div>
+
+    <div class="field" id="pwfield">
+      <label for="pw">密码</label>
+      <input type="password" id="pw" placeholder="解锁上传（不区分输入，本地解密）" autocomplete="off">
+      <button id="unlock" class="primary">解锁</button>
+    </div>
+
+    <div id="main" hidden>
+      <div class="field">
+        <label>选图</label>
+        <input type="file" id="file" accept="image/*" style="flex:1 1 16ch;font-size:12px">
+        <button id="send" class="primary" disabled>上传</button>
+      </div>
+      <div class="frame" id="frame">
+        <div class="ph" id="ph">拖一张图进来，或 Ctrl+V 直接粘贴截图
+（在本窗口内粘贴，或从主站粘贴会自动转发过来）</div>
+        <img id="preview" alt="">
+      </div>
+    </div>
+
+    <div class="log" id="log"></div>
+  </main>
+
+  <footer class="status">
+    <span>↵ 解锁</span><span>Ctrl+V 粘贴</span><span>图片压缩到最长边 1600px</span>
+    <span class="right">esc 返回主站</span>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   配置：只改这三行
+   REPO       仓库，格式 用户名/仓库名（需公开，GitHub Pages 所在仓库）
+   CIPHER_B64 setup.html 生成的密文（内含加密后的 GitHub 令牌）
+   路径约定：图片写 school/homework.png，元数据写 school/homework.meta.json
+   ===================================================================== */
+const REPO = 'Radia1223/Radia1223.github.io';
+const CIPHER_B64 = '72ajF6H6cvL+eC5/rrBzVpOcU0LzT+mODthzWNZ4M2392ERj+AUPjKQLLLwHu2sppqOs7jB+so7wnO86q+EJ9nl7FJ0jRUj2y8k/oKyDPn5Z+G7fpp5QcySl8QEwmorCa6kFPgaWbkCtV6hbUK0Hz7Li2gYnvltrP6MirvO3xWncjm91g9iSR1s=';                /* ← setup.html 生成后整段粘贴到这里 */
+
+const IMG_PATH  = 'school/homework.png';
+const META_PATH = 'school/homework.meta.json';
+const API = 'https://api.github.com';
+
+const $ = s => document.querySelector(s);
+const logEl = $('#log');
+function log(msg, cls){
+  const p = document.createElement('p');
+  if (cls) p.className = cls;
+  p.textContent = msg;
+  logEl.appendChild(p);
+  p.scrollIntoView({ block:'end' });
+}
+
+/* ---------- 令牌解锁（PBKDF2 + AES-GCM，令牌只在内存里，用完即弃） ---------- */
+let TOKEN = null;
+
+function b64ToBytes(b64){
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function deriveKey(pw, salt, usages){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:250000, hash:'SHA-256' },
+    base, { name:'AES-GCM', length:256 }, false, usages);
+}
+
+async function unlock(){
+  const pw = $('#pw').value;
+  if (!pw) return log('✗ 先输密码', 'err');
+  if (!CIPHER_B64) return log('✗ 本页还没配置密文：先用 setup.html 生成 CIPHER_B64 填进来', 'err');
+  $('#unlock').disabled = true;
+  try {
+    log('… 解锁中');
+    const raw = b64ToBytes(CIPHER_B64);
+    const salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+    const key = await deriveKey(pw, salt, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, ct);
+    TOKEN = new TextDecoder().decode(pt);
+    log('✓ 解锁成功，令牌只在当前页面内存里，刷新即失', 'ok');
+    $('#main').hidden = false;
+    $('#pwfield').hidden = true;
+    $('#app').focus();
+  } catch (e) {
+    log('✗ 密码不对或密文损坏', 'err');
+    $('#unlock').disabled = false;
+  }
+}
+
+/* ---------- 选图 / 预览 ---------- */
+let pending = null; /* 原始 File/Blob */
+const frame = $('#frame'), preview = $('#preview'), ph = $('#ph'), sendBtn = $('#send');
+
+function showBlob(blob){
+  pending = blob;
+  if (preview.src) URL.revokeObjectURL(preview.src);
+  preview.src = URL.createObjectURL(blob);
+  preview.classList.add('on');
+  ph.hidden = true;
+  sendBtn.disabled = false;
+  log('· 已就绪：' + (blob.name || '剪贴板图片') + '，按「上传」或回车发送', 'work');
+}
+function pick(file){
+  if (file && file.type.startsWith('image/')) showBlob(file);
+  else log('✗ 只要图片文件', 'err');
+}
+$('#file').addEventListener('change', e => pick(e.target.files[0]));
+
+['dragover','drop'].forEach(ev => document.addEventListener(ev, e => {
+  e.preventDefault();
+  if (ev === 'drop' && e.dataTransfer.files.length) pick(e.dataTransfer.files[0]);
+}));
+/* 站内 iframe 里直接粘贴 */
+document.addEventListener('paste', e => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const it of items){
+    if (it.type.startsWith('image/')){
+      const f = it.getAsFile();
+      if (f){ showBlob(f); e.preventDefault(); }
+      return;
+    }
+  }
+});
+/* 主站转发过来的粘贴（postMessage） */
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'hw-paste' && e.data.blob){
+    showBlob(e.data.blob);
+    log('· 收到主站转发的粘贴图', 'work');
+  }
+});
+
+/* ---------- 压缩：最长边 1600，JPEG 0.85 ---------- */
+async function compress(blob){
+  const img = await createImageBitmap(blob);
+  let w = img.width, h = img.height;
+  const MAX = 1600;
+  if (Math.max(w, h) > MAX){
+    const s = MAX / Math.max(w, h);
+    w = Math.round(w * s); h = Math.round(h * s);
+  }
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.getContext('2d').drawImage(img, 0, 0, w, h);
+  const out = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+  return { blob: out, w, h };
+}
+
+/* ---------- 上传（GitHub Contents API，覆盖写） ---------- */
+async function getSha(path){
+  const r = await fetch(`${API}/repos/${REPO}/contents/${path}?t=${Date.now()}`, {
+    headers: { 'Authorization':'Bearer ' + TOKEN, 'Accept':'application/vnd.github+json' }
+  });
+  if (r.status === 404) return null;           /* 首次上传，文件还不存在 */
+  if (!r.ok) throw new Error('GET ' + path + ' → HTTP ' + r.status);
+  return (await r.json()).sha;
+}
+async function putFile(path, bytes, message){
+  const r = await fetch(`${API}/repos/${REPO}/contents/${path}`, {
+    method: 'PUT',
+    headers: { 'Authorization':'Bearer ' + TOKEN, 'Accept':'application/vnd.github+json',
+               'Content-Type':'application/json' },
+    body: JSON.stringify({ message, content: bytes })
+  });
+  if (!r.ok) throw new Error('PUT ' + path + ' → HTTP ' + r.status + ' ' + (await r.text()).slice(0, 120));
+}
+function bytesToB64(buf){
+  let s = '';
+  const u = new Uint8Array(buf);
+  for (let i = 0; i < u.length; i += 0x8000)
+    s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function doUpload(){
+  if (!pending || !TOKEN) return;
+  sendBtn.disabled = true;
+  try {
+    log('… 压缩中');
+    const { blob, w, h } = await compress(pending);
+    const b64 = bytesToB64(await blob.arrayBuffer());
+    log(`… 上传图片（${w}×${h}，${(blob.size/1024).toFixed(0)} KB）`);
+    const sha = await getSha(IMG_PATH);
+    await putFile(IMG_PATH, b64, 'upload homework ' + new Date().toISOString());
+    log('✓ 图片已写入 ' + IMG_PATH, 'ok');
+
+    const meta = { time: new Date().toISOString(), w, h,
+                   size: blob.size, name: pending.name || 'paste' };
+    log('… 更新元数据');
+    const msha = await getSha(META_PATH);
+    await putFile(META_PATH, bytesToB64(new TextEncoder().encode(JSON.stringify(meta, null, 2))),
+                  'update homework meta');
+    log('✓ 全部完成，去「查看作业」就能看到最新一张', 'ok');
+    pending = null; sendBtn.disabled = true;
+    preview.classList.remove('on'); preview.src = ''; ph.hidden = false;
+  } catch (e) {
+    log('✗ 失败：' + e.message, 'err');
+    log('  常见原因：令牌过期或权限不足（需要该仓库 Contents 读写）、仓库名不对、网络连不上 api.github.com', 'work');
+    sendBtn.disabled = false;
+  }
+}
+sendBtn.addEventListener('click', doUpload);
+
+/* ---------- 键盘 ---------- */
+$('#unlock').addEventListener('click', unlock);
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !sendBtn.disabled && document.activeElement !== $('#file')) doUpload();
+  if (e.key === 'Escape' && window.parent !== window){
+    try { window.parent.postMessage({ type:'hw-close' }, '*'); } catch(_){}
+  }
+});
+$('#cfginfo').innerHTML =
+  `<div class="row"><span class="k">仓库</span><span class="v">${REPO}</span></div>
+   <div class="row"><span class="k">密文</span><span class="v ${CIPHER_B64 ? 'hi' : 'warn'}">${CIPHER_B64 ? '已配置' : '未配置（先跑 setup.html）'}</span></div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>查看作业 · 蓝桥春雪</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="head">
+    <div class="crumb"><a href="../index.html">蓝桥春雪</a> / 学校 / 查看作业</div>
+    <h1 class="title">查看作业<span class="dot"></span></h1>
+    <div class="sub">显示仓库里的最新一张 · 无需任何密码</div>
+    <div class="rule"></div>
+  </header>
+
+  <main class="body">
+    <div class="kv" id="info">
+      <div class="row"><span class="k">状态</span><span class="v" id="st">读取中…</span></div>
+    </div>
+    <div class="frame" id="frame">
+      <div class="ph" id="ph">还没有上传过作业</div>
+      <img id="img" alt="最新作业截图">
+    </div>
+  </main>
+
+  <footer class="status">
+    <span><button id="refresh">↻ 刷新</button></span>
+    <span class="right" id="when"></span>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   配置：仓库改成实际的 用户名/仓库名（公开仓库，读不需要令牌）
+   ===================================================================== */
+const REPO = 'Radia1223/Radia1223.github.io';
+const API = 'https://api.github.com';
+
+const $ = s => document.querySelector(s);
+const st = $('#st'), ph = $('#ph'), img = $('#img'), when = $('#when');
+
+async function load(){
+  st.textContent = '读取中…'; st.className = 'v';
+  img.classList.remove('on');
+  ph.hidden = false; ph.textContent = '还没有上传过作业';
+  when.textContent = '';
+  try {
+    /* 1. 元数据（时间/尺寸），404 = 还没传过 */
+    const m = await fetch(`${API}/repos/${REPO}/contents/school/homework.meta.json?t=${Date.now()}`,
+      { headers: { 'Accept':'application/vnd.github+json' } });
+    if (m.status === 404){
+      st.textContent = '仓库里还没有作业图片'; st.className = 'v warn';
+      return;
+    }
+    if (!m.ok) throw new Error('HTTP ' + m.status);
+    const meta = JSON.parse(atob((await m.json()).content.replace(/\n/g, '')));
+
+    /* 2. 图片本体：contents API 取 raw 流，加时间戳绕缓存 */
+    const r = await fetch(`${API}/repos/${REPO}/contents/school/homework.png?t=${Date.now()}`,
+      { headers: { 'Accept':'application/vnd.github.raw' } });
+    if (!r.ok) throw new Error('图片 HTTP ' + r.status);
+    const blob = await r.blob();
+    img.src = URL.createObjectURL(blob);
+    img.onload = () => { img.classList.add('on'); ph.hidden = true; };
+
+    const t = new Date(meta.time);
+    st.textContent = '最新一张'; st.className = 'v hi';
+    when.textContent = `上传于 ${t.toLocaleString('zh-CN')} · ${meta.w}×${meta.h} · ${(meta.size/1024).toFixed(0)} KB`;
+  } catch (e) {
+    st.textContent = '读取失败：' + e.message + '（仓库还没传过图 / 仓库不是公开 / 网络连不上 api.github.com）';
+    st.className = 'v warn';
+  }
+}
+$('#refresh').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>

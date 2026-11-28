@@ -222,8 +222,8 @@ kbd{
    ===================================================================== */
 const DB = [
   { label:'学校', items:[
-    { n:'查看作业', t:'ext', d:'最新一张作业截图，附上传时间', u:'https://homework-drop-83356.app.workbuddy.host/?sharecode=VG5O63FJ25' },
-    { n:'上传作业', t:'frame', d:'站内窗口上传，支持 Ctrl+V 直接贴截图', u:'https://homework-drop-83356.app.workbuddy.host/upload.html?sharecode=VG5O63FJ25' }
+    { n:'查看作业', t:'frame', d:'最新一张作业截图，附上传时间', u:'school/view.html' },
+    { n:'上传作业', t:'frame', d:'站内窗口上传，支持 Ctrl+V 直接贴截图', u:'school/upload.html' }
   ]},
   { label:'关于', items:[
     { n:'我是谁', t:'doc', body:[] },
@@ -323,8 +323,9 @@ function activate(){
   if (it.t === 'ext' && it.u) window.open(it.u,'_blank','noopener');
 }
 
-/* ===== 站内窗口（上传作业） ===== */
-const HW_ORIGIN = 'https://homework-drop-83356.app.workbuddy.host';
+/* ===== 站内窗口（上传作业） =====
+   子页面与本站同仓库同域名（school/ 目录），天然同源，无跨域问题 */
+const HW_ORIGIN = '*';
 let frameOpen = false;
 
 function openFrame(it){
