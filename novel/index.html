@@ -10,7 +10,7 @@
 :root{
   --paper:#f8f5ef; --paper-lit:#fffdf9; --ink:#232019; --ink2:#5c564a;
   --faint:#8d8677; --line:#e4dfd4; --seal:#a5382f;
-  --kai:"STXingkai","华文行楷","Kaiti SC","STKaiti",KaiTi,"楷体",serif;
+  --kai:"Kaiti SC","STKaiti","楷体",KaiTi,"STXingkai","华文行楷",serif;
   --hei:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
   --mono:ui-monospace,"Cascadia Mono",Consolas,"Sarasa Mono SC",Menlo,monospace;
 }
@@ -35,7 +35,7 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
 /* 顶栏 */
 .bar{
   position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;
-  max-width:1080px;margin:0 auto;padding:12px 22px;
+  width:100%;padding:12px clamp(16px,3vw,48px);
   background:var(--paper);border-bottom:1px solid var(--line);
 }
 .bar .back{font:11.5px/1 var(--mono);color:var(--faint);text-decoration:none;white-space:nowrap}
@@ -59,8 +59,8 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
 
 /* 布局 */
 .layout{
-  position:relative;z-index:1;display:grid;grid-template-columns:190px minmax(0,1fr);
-  gap:34px;max-width:1080px;margin:0 auto;padding:26px 22px 80px;
+  position:relative;z-index:1;display:grid;grid-template-columns:200px minmax(0,1fr);
+  gap:clamp(24px,3vw,48px);width:100%;padding:26px clamp(16px,3vw,48px) 80px;
 }
 .side{align-self:start;position:sticky;top:66px;max-height:calc(100dvh - 96px);overflow-y:auto}
 .section{margin-bottom:24px}
@@ -75,7 +75,7 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
 .section button.on{border-left-color:var(--seal);color:var(--ink)}
 .section.books button{font-family:var(--kai);font-size:14px}
 
-.read{max-width:720px}
+.read{max-width:1080px}
 .bookhead{margin:0 0 26px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .bookhead h1{font-family:var(--kai);font-weight:400;font-size:26px;margin:0;color:var(--ink)}
 .chapter{scroll-margin-top:74px;padding-bottom:46px}
@@ -184,7 +184,7 @@ function parseBookList(text){
 
 /* 解析正文：以 # 开头的行作为章节标题 */
 function parse(text){
-  const lines = text.replace(/\r/g, '').split('\n');
+  const lines = text.replace(/\r/g, '').replace(/\u00a0/g, ' ').split('\n');
   const chapters = [];
   let current = null;
   const flush = () => {
