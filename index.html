@@ -3,441 +3,499 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ebe0c7">
+<meta name="theme-color" content="#f8f5ef">
 <title>RADIA · 蓝桥春雪</title>
-<meta name="description" content="RADIA · 蓝桥春雪。">
+<meta name="description" content="RADIA · 蓝桥春雪">
 <style>
-/* ===== 字体 ===== */
-/* Font: Great Vibes (SIL Open Font License 1.1), subset for "Radia" (mixed case) only */
+/* Great Vibes — SIL Open Font License 1.1，仅嵌入 "Radia" 字形 */
 @font-face{
-  font-family:'GreatVibes';
+  font-family:'Vibes';
   src:url(data:font/woff2;base64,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) format('woff2');
   font-display:swap;
 }
-/* ===== 配色：近白纸 · 墨 · 朱砂。改这里就能换色 ===== */
 :root{
-  --paper:#f8f5ef;      /* 纸底：近白，只留一点暖 */
-  --paper-lit:#fffdf9;  /* 受光处 */
-  --ink:#232019;        /* 松烟墨 */
-  --ink2:#5c564a;       /* 淡墨 */
-  --faint:#8d8677;      /* 更淡 */
-  --line:#e4dfd4;       /* 界栏 */
-  --zhu:#a5382f;        /* 朱砂 */
-  --wash:rgba(60,50,35,.055); /* 悬停的淡墨晕 */
+  --paper:#f8f5ef;
+  --paper-lit:#fffdf9;
+  --ink:#232019;
+  --ink-soft:#5c564a;
+  --ink-faint:#8d8677;
+  --rule:#e4dfd4;
+  --seal:#a5382f;
+  --hover:rgba(60,50,35,.055);
   --kai:"STXingkai","华文行楷","Kaiti SC","STKaiti",KaiTi,"楷体",serif;
-  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC",STSong,SimSun,serif;
-  --mono:ui-monospace,"Cascadia Mono",Consolas,"Sarasa Mono SC",
-         "Noto Sans Mono CJK SC",Menlo,monospace;
+  --song:"Songti SC","Source Han Serif SC","Noto Serif SC",STSong,SimSun,serif;
+  --code:ui-monospace,"Cascadia Mono",Consolas,"Sarasa Mono SC","Noto Sans Mono CJK SC",Menlo,monospace;
 }
-
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{
   background:var(--paper);color:var(--ink);
-  font:13px/1.65 var(--mono);
-  font-variant-ligatures:none;
-  -webkit-font-smoothing:antialiased;
-  overflow:hidden;
+  font:13px/1.65 var(--code);font-variant-ligatures:none;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
 }
-body::before{ /* 纸的受光：极淡的暖，不压色 */
+/* 纸面：受光 + 内嵌噪点，无外链资源 */
+body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(125% 80% at 50% -15%,var(--paper-lit) 0%,var(--paper) 60%),
              radial-gradient(110% 60% at 50% 112%,rgba(120,100,70,.05),transparent 72%);
 }
-body::after{ /* 纸的颗粒：内嵌噪点，无外部图片 */
+body::after{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   opacity:.32;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.28'/></svg>");
 }
 
 /* 启动日志 */
-#boot{
+.intro{
   position:fixed;inset:0;z-index:50;background:var(--paper);
-  padding:18px;font-size:11.5px;line-height:1.7;color:var(--faint);
+  padding:18px;font-size:11.5px;line-height:1.7;color:var(--ink-faint);
   transition:opacity .3s ease;
 }
-#boot.gone{opacity:0}
-#boot p{margin:0;white-space:pre-wrap}
-#boot .ok{color:var(--zhu)}
+.intro.fade{opacity:0}
+.intro p{margin:0;white-space:pre-wrap}
+.intro .Done{color:var(--seal)}
 
 /* 主框架 */
-.app{
+.shell{
   position:relative;height:100dvh;max-width:760px;margin:0 auto;
   display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;
   padding:0 20px;
 }
-.app:focus{outline:none}
+.shell:focus{outline:none}
 
-/* 头部 */
-.head{padding:24px 0 0;position:relative;z-index:1}
-.brand-en{
-  font-family:'GreatVibes',cursive;
-  font-size:clamp(38px,7.5vw,52px);line-height:1.15;
-  color:var(--ink);margin-bottom:0;
-}
-.brand{
-  margin:0;font-family:var(--kai);font-size:clamp(27px,6vw,36px);
-  font-weight:400;letter-spacing:.06em;color:var(--ink);
-  line-height:1.3;
-}
-.cursor{
-  display:inline-block;width:.42em;height:.78em;background:var(--zhu);
+/* 题头 */
+.mast{padding:24px 0 0;position:relative;z-index:1}
+.word{font-family:'Vibes',cursive;font-size:clamp(38px,7.5vw,52px);line-height:1.15;color:var(--ink)}
+.name{margin:0;font-family:var(--kai);font-size:clamp(27px,6vw,36px);font-weight:400;letter-spacing:.06em;color:var(--ink);line-height:1.3}
+.caret{
+  display:inline-block;width:.42em;height:.78em;background:var(--seal);
   vertical-align:-.04em;margin-left:.3em;
-  animation:blink 1.15s steps(1) infinite;
+  animation:caret 1.15s steps(1,end) infinite;
 }
-@keyframes blink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
-.meta{margin-top:8px;font-size:11px;color:var(--faint);letter-spacing:.14em}
-.head .rule{height:1px;background:var(--line);margin-top:15px}
+@keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+.imprint{margin-top:8px;font-size:11px;color:var(--ink-faint);letter-spacing:.14em}
+.mast .rule{height:1px;background:var(--rule);margin-top:15px}
 
-/* 菜单 */
-.menu{overflow-y:auto;min-height:0;padding:10px 0 4px;scrollbar-width:none;position:relative;z-index:1}
-.menu::-webkit-scrollbar{width:0}
-.row{
-  display:flex;align-items:center;gap:8px;
-  padding:3px 8px;white-space:nowrap;cursor:pointer;user-select:none;
-}
-.row .mk{width:1.2ch;color:var(--zhu);flex:none}
-.row .ar{width:1.2ch;color:var(--faint);flex:none}
-.row .nm{overflow:hidden;text-overflow:ellipsis}
-.row.cat .nm{color:var(--ink);font-weight:600;letter-spacing:.1em}
-.row.cat .cnt{margin-left:auto;font-size:11px;color:var(--faint)}
-.row.item{padding-left:2.4em;color:var(--ink2)}
-.row.focus{
-  background:var(--wash);
-  box-shadow:inset 2px 0 0 var(--zhu);
-}
-.row.focus .nm{color:var(--ink)}
-.row.focus .ar,.row.focus .cnt{color:var(--ink2)}
+/* 目录 */
+.nav{overflow-y:auto;min-height:0;padding:10px 0 4px;scrollbar-width:none;position:relative;z-index:1}
+.nav::-webkit-scrollbar{width:0}
+.navline{display:flex;align-items:center;gap:8px;padding:3px 8px;white-space:nowrap;cursor:pointer;user-select:none}
+.navline .mark{width:1.2ch;color:var(--seal);flex:none}
+.navline .chevron{width:1.2ch;color:var(--ink-faint);flex:none}
+.navline .label{overflow:hidden;text-overflow:ellipsis}
+.navline.chapter .label{color:var(--ink);font-weight:600;letter-spacing:.1em}
+.navline.chapter .tally{margin-left:auto;font-size:11px;color:var(--ink-faint)}
+.navline.entry{padding-left:2.4em;color:var(--ink-soft)}
+.navline.active{background:var(--hover);box-shadow:inset 2px 0 0 var(--seal)}
+.navline.active .label{color:var(--ink)}
+.navline.active .chevron,.navline.active .tally{color:var(--ink-soft)}
 
 /* 详情 */
-.detail{
-  padding:12px 0 12px;border-top:1px solid var(--line);
+.readout{
+  padding:12px 0;border-top:1px solid var(--rule);
   max-height:42dvh;overflow-y:auto;scrollbar-width:none;position:relative;z-index:1;
 }
-.detail::-webkit-scrollbar{width:0}
-.dpath{font-size:11px;color:var(--faint);letter-spacing:.1em}
-.dbody{
-  margin-top:5px;font-family:var(--serif);font-size:14px;line-height:1.95;
-  color:var(--ink2);
-}
-.dbody p{margin:0 0 4px}
-.dbody .mu{color:var(--faint)}
+.readout::-webkit-scrollbar{width:0}
+.crumb{font-size:11px;color:var(--ink-faint);letter-spacing:.1em}
+.readout-body{margin-top:5px;font-family:var(--song);font-size:14px;line-height:1.95;color:var(--ink-soft)}
+.readout-body p{margin:0 0 4px}
+.readout-body .muted{color:var(--ink-faint)}
 
-/* 状态栏 */
-.status{
+/* 键位提示 */
+.keys{
   display:flex;gap:14px;flex-wrap:wrap;align-items:center;
-  padding:8px 0 10px;border-top:1px solid var(--line);
-  font-size:11px;color:var(--faint);position:relative;z-index:1;
+  padding:8px 0 10px;border-top:1px solid var(--rule);
+  font-size:11px;color:var(--ink-faint);position:relative;z-index:1;
 }
 kbd{
   display:inline-block;min-width:1.6em;text-align:center;padding:0 3px;
-  border:1px solid var(--line);border-bottom-width:2px;border-radius:2px;
-  color:var(--ink2);font:inherit;line-height:1.4;
+  border:1px solid var(--rule);border-bottom-width:2px;border-radius:2px;
+  color:var(--ink-soft);font:inherit;line-height:1.4;
   background:rgba(255,250,238,.55);
 }
-.status .right{margin-left:auto}
+.keys .tally{margin-left:auto}
 
-/* 站内窗口（iframe 弹层） */
-.hwframe{
+/* 站内窗口 */
+.viewer{
   position:fixed;inset:0;z-index:80;
   display:flex;align-items:center;justify-content:center;
   background:rgba(30,25,18,.45);backdrop-filter:blur(2px);
   padding:clamp(8px,2.5vw,28px);
 }
-.hwframe[hidden]{display:none}
-.hwframe .box{
+.viewer[hidden]{display:none}
+.viewer .frame{
   width:100%;max-width:860px;height:min(88dvh,780px);
   display:flex;flex-direction:column;
-  background:var(--paper);border:1px solid var(--line);
+  background:var(--paper);border:1px solid var(--rule);
   box-shadow:0 24px 60px rgba(0,0,0,.28);
 }
-.hwframe .bar{
-  display:flex;gap:10px;align-items:center;
-  padding:7px 10px;border-bottom:1px solid var(--line);
-  font-size:11.5px;color:var(--ink2);
-}
-.hwframe .bar .x{margin-left:auto;color:var(--faint);cursor:pointer}
-.hwframe .bar .x:hover{color:var(--zhu)}
-.hwframe iframe{flex:1;width:100%;border:0;background:#fff}
-.hwframe .tip{
-  padding:6px 10px;border-top:1px solid var(--line);
-  font-size:11px;color:var(--faint);
-}
+.viewer .bar{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--rule);font-size:11.5px;color:var(--ink-soft)}
+.viewer .shut{margin-left:auto;color:var(--ink-faint);cursor:pointer}
+.viewer .shut:hover{color:var(--seal)}
+.viewer iframe{flex:1;width:100%;border:0;background:#fff}
+.viewer .hint{padding:6px 10px;border-top:1px solid var(--rule);font-size:11px;color:var(--ink-faint)}
 
 @media (max-width:720px){
-  .app{padding:0 14px}
-  .head{padding-top:20px}
-  .row{padding:6px 6px}
-  .row.item{padding-left:2em}
-  .status{gap:10px;font-size:10.5px}
+  .shell{padding:0 14px}
+  .mast{padding-top:20px}
+  .navline{padding:6px 6px}
+  .navline.entry{padding-left:2em}
+  .keys{gap:10px;font-size:10.5px}
 }
 @media (prefers-reduced-motion:reduce){
-  .cursor{animation:none}
-  #boot{transition:none}
+  .caret{animation:none}
+  .intro{transition:none}
 }
 </style>
 </head>
 <body>
 
-<div id="boot"></div>
+<div class="intro" aria-hidden="true"></div>
 
-<main class="app" tabindex="0" id="app">
-  <header class="head">
-    <div class="brand-en">Radia</div>
-    <div class="brand">蓝桥春雪<span class="cursor"></span></div>
-    <div class="meta">Mode: static · radia1223.github.io</div>
+<main class="shell" tabindex="0" id="shell">
+  <header class="mast">
+    <div class="word">Radia</div>
+    <h1 class="name">蓝桥春雪<span class="caret"></span></h1>
+    <div class="imprint">Mode: static · radia1223.github.io</div>
     <div class="rule"></div>
   </header>
 
-  <section class="menu" id="menu"></section>
+  <nav class="nav" id="nav" aria-label="目录"></nav>
 
-  <section class="detail">
-    <div class="dpath" id="dpath">~</div>
-    <div class="dbody" id="dbody"></div>
+  <section class="readout">
+    <div class="crumb" id="crumb">~</div>
+    <div class="readout-body" id="readout"></div>
   </section>
 
-  <footer class="status">
-    <span><kbd>↑</kbd><kbd>↓</kbd> 移动</span>
-    <span><kbd>↵</kbd> 展开</span>
-    <span><kbd>esc</kbd> 收起</span>
-    <span class="right" id="count"></span>
+  <footer class="keys">
+    <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+    <span><kbd>↵</kbd> 打开</span>
+    <span><kbd>esc</kbd> 返回</span>
+    <span class="tally" id="tally"></span>
   </footer>
 </main>
 
-<div class="hwframe" id="hwframe" hidden>
-  <div class="box">
+<div class="viewer" id="viewer" hidden>
+  <div class="frame">
     <div class="bar">
-      <span id="frametitle">~/</span>
-      <span class="x" id="frameclose">[ esc 关闭 ]</span>
+      <span class="viewer-title" id="viewer-title">~/</span>
+      <span class="shut" id="shut">[ esc 关闭 ]</span>
     </div>
-    <iframe id="hwiframe" title="上传作业" src="about:blank"></iframe>
-    <div class="tip">提示：在本窗口内点一下再按 Ctrl+V 可粘贴截图；直接在主站页面按 Ctrl+V 也可以</div>
+    <iframe id="viewer-frame" title="站内窗口" src="about:blank"></iframe>
+    <div class="hint">在本窗口内点一下再按 Ctrl+V 可粘贴截图；在主站页面直接按 Ctrl+V 也可以</div>
   </div>
 </div>
 
 <script>
-/* =====================================================================
-   内容：改站里的东西只改这一块
-   条目 t：doc 站内文字 / ext 外链（u）/ wip 还没做
-   ===================================================================== */
-const DB = [
-  { label:'学校', items:[
-    { n:'查看作业', t:'frame', d:'最新一张作业截图，附上传时间', u:'school/view.html' },
-    { n:'上传作业', t:'frame', d:'站内窗口上传，支持 Ctrl+V 直接贴截图', u:'school/upload.html' }
-  ]},
-  { label:'关于', items:[
-    { n:'我是谁', t:'doc', body:[] },
-    { n:'现在', t:'doc', body:[] }
-  ]},
-  { label:'链接', items:[
-    { n:'bilibili', t:'ext', d:'我的 B 站主页', u:'https://space.bilibili.com/2094854137' },
-    { n:'github', t:'ext', d:'github.com/Radia1223', u:'https://github.com/Radia1223' }
-  ]}
-];
+/* 站点内容：改站里的东西只改这里 */
+const SITE = {
+  chapters: [
+    {
+      caption: '学校',
+      entries: [
+        {
+          caption: '查看作业',
+          kind: 'viewer',
+          summary: '最新一张作业截图，附上传时间',
+          target: 'https://homework-drop-83356.app.workbuddy.host/?sharecode=VG5O63FJ25'
+        },
+        {
+          caption: '上传作业',
+          kind: 'viewer',
+          summary: '站内窗口上传，支持 Ctrl+V 直接贴截图',
+          target: 'https://homework-drop-83356.app.workbuddy.host/upload.html?sharecode=VG5O63FJ25'
+        }
+      ]
+    },
+    {
+      caption: '关于',
+      entries: [
+        { caption: '我是谁', kind: 'note', paragraphs: [] },
+        { caption: '现在', kind: 'note', paragraphs: [] }
+      ]
+    },
+    {
+      caption: '链接',
+      entries: [
+        {
+          caption: 'bilibili',
+          kind: 'outside',
+          summary: '我的 B 站主页',
+          target: 'https://space.bilibili.com/2094854137'
+        },
+        {
+          caption: 'github',
+          kind: 'outside',
+          summary: 'github.com/Radia1223',
+          target: 'https://github.com/Radia1223'
+        }
+      ]
+    }
+  ]
+};
 
-/* ===== 状态 ===== */
-const $ = s => document.querySelector(s);
-const menuEl = $('#menu'), dpathEl = $('#dpath'), dbodyEl = $('#dbody'),
-      countEl = $('#count'), appEl = $('#app');
+const node = selector => document.querySelector(selector);
+const ui = {
+  intro: node('.intro'),
+  shell: node('#shell'),
+  nav: node('#nav'),
+  crumb: node('#crumb'),
+  readout: node('#readout'),
+  tally: node('#tally'),
+  viewer: node('#viewer'),
+  viewerTitle: node('#viewer-title'),
+  viewerFrame: node('#viewer-frame')
+};
 
-let openSet = { 0:true, 1:true };
-let focus = 0, flat = [];
+const state = { pointer: 0, folded: new Set(), lines: [], windowOpen: false };
 
-const esc = s => String(s).replace(/[&<>"]/g, c =>
-  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-/* ===== 渲染 ===== */
-function buildFlat(){
-  flat = [];
-  DB.forEach((g,gi) => {
-    flat.push({ type:'cat', g:gi });
-    if (openSet[gi]) g.items.forEach((_,ri) => flat.push({ type:'item', g:gi, r:ri }));
-  });
-  focus = Math.min(Math.max(focus,0), flat.length-1);
-}
-
-function render(){
-  buildFlat();
-  let html = '';
-  flat.forEach((it,i) => {
-    const f = i === focus ? ' focus' : '';
-    if (it.type === 'cat'){
-      const g = DB[it.g];
-      html += `<div class="row cat${f}" data-i="${i}">
-        <span class="mk">${i===focus?'❯':''}</span>
-        <span class="ar">${openSet[it.g]?'▾':'▸'}</span>
-        <span class="nm">${esc(g.label)}</span>
-        <span class="cnt">${g.items.length}</span>
-      </div>`;
-    } else {
-      const x = DB[it.g].items[it.r];
-      html += `<div class="row item${f}" data-i="${i}">
-        <span class="mk">${i===focus?'❯':''}</span>
-        <span class="nm">· ${esc(x.n)}</span>
-      </div>`;
+/* 把章节和条目摊平成当前可见的行 */
+function collectLines(){
+  const result = [];
+  SITE.chapters.forEach((chapter, ci) => {
+    result.push({ level: 'chapter', ci });
+    if (!state.folded.has(ci)){
+      chapter.entries.forEach((_, ei) => result.push({ level: 'entry', ci, ei }));
     }
   });
-  menuEl.innerHTML = html;
-  countEl.textContent = flat.filter(x => x.type === 'item').length + ' 项';
-  renderDetail();
+  state.pointer = Math.max(0, Math.min(state.pointer, result.length - 1));
+  state.lines = result;
 }
 
-function current(){
-  const f = flat[focus];
-  if (!f) return null;
-  return f.type === 'cat'
-    ? { label: DB[f.g].label, item: null, g: f.g }
-    : { label: DB[f.g].label, item: DB[f.g].items[f.r], g: f.g };
+function textLine(text, tone){
+  const p = document.createElement('p');
+  p.textContent = text;
+  if (tone) p.className = tone;
+  return p;
 }
 
-function renderDetail(){
-  const c = current();
-  if (!c){ dpathEl.textContent = '~'; dbodyEl.textContent = ''; return; }
-  if (!c.item){
-    dpathEl.textContent = '~/' + c.label;
-    dbodyEl.innerHTML = `<p class="mu">${DB[c.g].items.length} 项 · ↵ 展开或收起</p>`;
+/* 用 DOM 节点拼行，不用 HTML 字符串 */
+function buildLine(line, index){
+  const row = document.createElement('div');
+  row.className = 'navline' + (index === state.pointer ? ' active' : '');
+  row.dataset.index = index;
+
+  const marker = document.createElement('span');
+  marker.className = 'mark';
+  marker.textContent = index === state.pointer ? '❯' : '';
+  row.append(marker);
+
+  if (line.level === 'chapter'){
+    const chapter = SITE.chapters[line.ci];
+    row.classList.add('chapter');
+
+    const chevron = document.createElement('span');
+    chevron.className = 'chevron';
+    chevron.textContent = state.folded.has(line.ci) ? '▸' : '▾';
+
+    const label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = chapter.caption;
+
+    const tally = document.createElement('span');
+    tally.className = 'tally';
+    tally.textContent = chapter.entries.length;
+
+    row.append(chevron, label, tally);
+  } else {
+    const item = SITE.chapters[line.ci].entries[line.ei];
+    row.classList.add('entry');
+
+    const label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = '· ' + item.caption;
+
+    row.append(label);
+  }
+  return row;
+}
+
+function drawNavigation(){
+  collectLines();
+  ui.nav.replaceChildren(...state.lines.map(buildLine));
+  ui.tally.textContent = state.lines.filter(line => line.level === 'entry').length + ' 项';
+  drawReadout();
+}
+
+function drawReadout(){
+  const picked = state.lines[state.pointer];
+  if (!picked){
+    ui.crumb.textContent = '~';
+    ui.readout.replaceChildren();
     return;
   }
-  const it = c.item;
-  dpathEl.textContent = `~/${c.label}/${it.n}`;
-  if (it.t === 'ext'){
-    dbodyEl.innerHTML = `<p>${esc(it.d || '')}</p>
-      <p class="mu">${it.u ? '↵ 在浏览器打开' : '还没填链接'}</p>`;
-  } else if (it.t === 'frame'){
-    dbodyEl.innerHTML = `<p>${esc(it.d || '')}</p>
-      <p class="mu">↵ 在站内打开</p>`;
-  } else {
-    dbodyEl.innerHTML = (it.body || ['（还没写）']).map(t => `<p>${esc(t)}</p>`).join('');
+  const chapter = SITE.chapters[picked.ci];
+  if (picked.level === 'chapter'){
+    ui.crumb.textContent = '~/'+chapter.caption;
+    ui.readout.replaceChildren(textLine(chapter.entries.length+' 项 · 回车展开或收起', 'muted'));
+    return;
   }
+  const item = chapter.entries[picked.ei];
+  ui.crumb.textContent = `~/${chapter.caption}/${item.caption}`;
+
+  if (item.kind === 'note'){
+    const words = item.paragraphs && item.paragraphs.length ? item.paragraphs : ['（还没写）'];
+    ui.readout.replaceChildren(...words.map(word => textLine(word)));
+    return;
+  }
+  const parts = [textLine(item.summary || '')];
+  if (item.kind === 'outside') parts.push(textLine(item.target ? '回车 在浏览器打开' : '还没填链接', 'muted'));
+  else if (item.kind === 'viewer') parts.push(textLine('回车 在站内打开', 'muted'));
+  ui.readout.replaceChildren(...parts);
 }
 
-/* ===== 动作 ===== */
-function move(d){ focus += d; render(); }
+function shift(delta){
+  state.pointer = Math.max(0, Math.min(state.pointer + delta, state.lines.length - 1));
+  drawNavigation();
+}
 
 function activate(){
-  const f = flat[focus];
-  if (!f) return;
-  if (f.type === 'cat'){ openSet[f.g] = !openSet[f.g]; render(); return; }
-  const it = DB[f.g].items[f.r];
-  if (it.t === 'frame'){ openFrame(it); return; }
-  if (it.t === 'ext' && it.u) window.open(it.u,'_blank','noopener');
+  const picked = state.lines[state.pointer];
+  if (!picked) return;
+
+  if (picked.level === 'chapter'){
+    const ci = picked.ci;
+    if (state.folded.has(ci)) state.folded.delete(ci);
+    else state.folded.add(ci);
+    drawNavigation();
+    return;
+  }
+  const item = SITE.chapters[picked.ci].entries[picked.ei];
+  if (item.kind === 'viewer'){ openWindow(item); return; }
+  if (item.kind === 'outside' && item.target) window.open(item.target, '_blank', 'noopener');
 }
 
-/* ===== 站内窗口（上传作业） =====
-   子页面与本站同仓库同域名（school/ 目录），天然同源，无跨域问题 */
-const HW_ORIGIN = '*';
-let frameOpen = false;
-
-function openFrame(it){
-  $('#frametitle').textContent = '~/' + (it.n || '窗口');
-  $('#hwiframe').src = it.u;
-  $('#hwframe').hidden = false;
-  frameOpen = true;
+function openWindow(item){
+  ui.viewerTitle.textContent = '~/'+item.caption;
+  ui.viewerFrame.src = item.target;
+  ui.viewer.hidden = false;
+  state.windowOpen = true;
 }
-function closeFrame(){
-  $('#hwframe').hidden = true;
-  $('#hwiframe').src = 'about:blank';
-  frameOpen = false;
-  appEl.focus({ preventScroll:true });
-}
-$('#frameclose').addEventListener('click', closeFrame);
-$('#hwframe').addEventListener('click', e => { if (e.target.id === 'hwframe') closeFrame(); });
 
-/* 焦点在主站时按 Ctrl+V：把剪贴板图片转发给站内上传窗口 */
-document.addEventListener('paste', e => {
-  if (!frameOpen) return;
-  const items = e.clipboardData && e.clipboardData.items;
+function closeWindow(){
+  ui.viewer.hidden = true;
+  ui.viewerFrame.src = 'about:blank';
+  state.windowOpen = false;
+  ui.shell.focus({ preventScroll: true });
+}
+
+node('#shut').addEventListener('click', closeWindow);
+ui.viewer.addEventListener('click', event => { if (event.target === ui.viewer) closeWindow(); });
+
+/* 主站持有焦点时按 Ctrl+V：把剪贴板图片转交给站内上传窗口 */
+document.addEventListener('paste', event => {
+  if (!state.windowOpen || !event.clipboardData) return;
+  const items = event.clipboardData.items;
   if (!items) return;
-  for (const it of items){
-    if (it.type && it.type.startsWith('image/')){
-      const f = it.getAsFile();
-      if (f){
-        $('#hwiframe').contentWindow.postMessage(
-          { type: 'hw-paste', blob: f }, HW_ORIGIN);
-        e.preventDefault();
+  for (const item of items){
+    if (item.type && item.type.startsWith('image/')){
+      const blob = item.getAsFile();
+      if (blob){
+        ui.viewerFrame.contentWindow.postMessage(
+          { type: 'hw-paste', blob: blob },
+          'https://homework-drop-83356.app.workbuddy.host'
+        );
+        event.preventDefault();
       }
       return;
     }
   }
 });
 
-/* ===== 键盘 ===== */
-document.addEventListener('keydown', e => {
-  if (bootRunning){ skipBoot(); return; }
-  const k = e.key;
-  if (frameOpen){                       // 站内窗口打开时，键盘只管关窗
-    if (k === 'Escape'){ e.preventDefault(); closeFrame(); }
+/* 启动日志 */
+const BOOT_TEXT = [
+  'RADIA · 蓝桥春雪 · static site',
+  '[ ok ] 载入 关于 / 链接',
+  '[ ok ] 就绪'
+];
+let booting = true;
+let bootClock = null;
+
+function bootTick(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ dismissBoot(); return; }
+  let at = 0;
+  const next = () => {
+    if (at >= BOOT_TEXT.length){ fadeBoot(); return; }
+    const text = BOOT_TEXT[at++];
+    const p = document.createElement('p');
+    if (text.startsWith('[ ok ]')){
+      const tag = document.createElement('span');
+      tag.className = 'Done';
+      tag.textContent = '[ ok ]';
+      p.append(tag, text.slice('[ ok ]'.length));
+    } else {
+      p.textContent = text;
+    }
+    ui.intro.append(p);
+    bootClock = setTimeout(next, 130);
+  };
+  next();
+}
+function dismissBoot(){
+  clearTimeout(bootClock);
+  booting = false;
+  ui.intro.remove();
+}
+function fadeBoot(){
+  clearTimeout(bootClock);
+  booting = false;
+  ui.intro.classList.add('fade');
+  bootClock = setTimeout(() => ui.intro.remove(), 320);
+}
+document.addEventListener('pointerdown', () => { if (booting) dismissBoot(); }, { passive: true });
+
+/* 键盘 */
+document.addEventListener('keydown', event => {
+  if (booting){ dismissBoot(); return; }
+  if (state.windowOpen){
+    if (event.key === 'Escape'){ event.preventDefault(); closeWindow(); }
     return;
   }
-  if (k === 'ArrowDown' || k === 'j'){ e.preventDefault(); move(1); }
-  else if (k === 'ArrowUp' || k === 'k'){ e.preventDefault(); move(-1); }
-  else if (k === 'Enter' || k === ' '){ e.preventDefault(); activate(); }
-  else if (k === 'Escape'){
-    const f = flat[focus];
-    if (f && openSet[f.g]){ openSet[f.g] = false; render(); }
-  }
-  else if (/^[1-9]$/.test(k)){
-    const gi = Number(k) - 1;
-    if (!DB[gi]) return;
-    openSet[gi] = true; render();
-    focus = flat.findIndex(x => x.type === 'cat' && x.g === gi); render();
+  switch (event.key){
+    case 'ArrowDown': case 'j':
+      event.preventDefault(); shift(1); break;
+    case 'ArrowUp': case 'k':
+      event.preventDefault(); shift(-1); break;
+    case 'Enter': case ' ':
+      event.preventDefault(); activate(); break;
+    case 'Escape': {
+      const picked = state.lines[state.pointer];
+      if (picked && picked.level === 'chapter' && !state.folded.has(picked.ci)){
+        state.folded.add(picked.ci);
+        drawNavigation();
+      }
+      break;
+    }
+    default:
+      if (/^[1-9]$/.test(event.key)){
+        const ci = Number(event.key) - 1;
+        if (!SITE.chapters[ci]) return;
+        state.folded.delete(ci);
+        collectLines();
+        state.pointer = state.lines.findIndex(line => line.level === 'chapter' && line.ci === ci);
+        drawNavigation();
+      }
   }
 });
 
-/* 鼠标 / 触摸 */
-menuEl.addEventListener('pointermove', e => {
-  const row = e.target.closest('.row');
+/* 鼠标与触摸 */
+ui.nav.addEventListener('pointermove', event => {
+  const row = event.target.closest('.navline');
   if (!row) return;
-  const i = Number(row.dataset.i);
-  if (i !== focus){ focus = i; render(); }
+  const index = Number(row.dataset.index);
+  if (index !== state.pointer){ state.pointer = index; drawNavigation(); }
 });
-menuEl.addEventListener('click', e => {
-  const row = e.target.closest('.row');
+ui.nav.addEventListener('click', event => {
+  const row = event.target.closest('.navline');
   if (!row) return;
-  const i = Number(row.dataset.i);
-  if (i !== focus){ focus = i; render(); return; }
+  const index = Number(row.dataset.index);
+  if (index !== state.pointer){ state.pointer = index; drawNavigation(); return; }
   activate();
 });
 
-/* ===== 启动日志 ===== */
-const bootEl = $('#boot');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let bootRunning = true, bootTimer = null;
-
-const LINES = [
-  'RADIA · 蓝桥春雪 · static site',
-  '<span class="ok">[ ok ]</span> 载入 关于 / 链接',
-  '<span class="ok">[ ok ]</span> 就绪'
-];
-
-function bootStart(){
-  if (reduce){ bootEl.remove(); bootRunning = false; return; }
-  bootEl.innerHTML = '';
-  let i = 0;
-  bootTimer = setInterval(() => {
-    if (i >= LINES.length){
-      clearInterval(bootTimer);
-      bootRunning = false;
-      bootEl.classList.add('gone');
-      setTimeout(() => bootEl.remove(), 320);
-      return;
-    }
-    const p = document.createElement('p');
-    p.innerHTML = LINES[i++];
-    bootEl.appendChild(p);
-  }, 130);
-}
-function skipBoot(){
-  clearInterval(bootTimer);
-  bootRunning = false;
-  bootEl.remove();
-}
-document.addEventListener('pointerdown', () => { if (bootRunning) skipBoot(); }, { passive:true });
-
-/* ===== 启动 ===== */
-render();
-bootStart();
-appEl.focus({ preventScroll:true });
+drawNavigation();
+bootTick();
+ui.shell.focus({ preventScroll: true });
 </script>
 </body>
 </html>
