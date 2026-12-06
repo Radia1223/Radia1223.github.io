@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f8f5ef">
+<title>小说 · 蓝桥春雪</title>
+<style>
+:root{
+  --paper:#f8f5ef; --paper-lit:#fffdf9; --ink:#232019; --ink2:#5c564a;
+  --faint:#8d8677; --line:#e4dfd4; --seal:#a5382f;
+  --kai:"STXingkai","华文行楷","Kaiti SC","STKaiti",KaiTi,"楷体",serif;
+  --song:"Songti SC","Source Han Serif SC","Noto Serif SC",STSong,SimSun,serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Sarasa Mono SC",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--song);-webkit-font-smoothing:antialiased;
+  transition:background .2s ease,color .2s ease;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(125% 80% at 50% -15%,var(--paper-lit) 0%,var(--paper) 60%);
+}
+
+/* 主题：只改这几个变量 */
+body[data-theme="paper"]{--paper:#f8f5ef;--paper-lit:#fffdf9;--ink:#232019;--ink2:#5c564a;--faint:#8d8677;--line:#e4dfd4;--seal:#a5382f}
+body[data-theme="warm"]{--paper:#f3ead7;--paper-lit:#fbf4e4;--ink:#3b3020;--ink2:#6b5a40;--faint:#94836a;--line:#ddceb0;--seal:#9c4433}
+body[data-theme="green"]{--paper:#e7eee3;--paper-lit:#f3f7ef;--ink:#24301f;--ink2:#4a5a41;--faint:#72816a;--line:#cbd8c2;--seal:#7a4b3a}
+body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink2:#b0a896;--faint:#8a8273;--line:#3a3832;--seal:#c4705c}
+
+/* 顶栏 */
+.bar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;
+  max-width:1080px;margin:0 auto;padding:12px 22px;
+  background:var(--paper);border-bottom:1px solid var(--line);
+}
+.bar .back{font:11.5px/1 var(--mono);color:var(--faint);text-decoration:none;white-space:nowrap}
+.bar .back:hover{color:var(--seal)}
+.bar .book{font-family:var(--kai);font-size:16px;color:var(--ink);margin-right:auto}
+.tools{display:flex;align-items:center;gap:6px}
+.tools .label{font:11px/1 var(--mono);color:var(--faint);margin-right:2px}
+.tools button{
+  appearance:none;background:transparent;border:1px solid var(--line);
+  color:var(--ink2);font:12px/1 var(--mono);padding:5px 9px;cursor:pointer;border-radius:2px;
+}
+.tools button:hover{border-color:var(--seal);color:var(--seal)}
+.tools .fsval{min-width:2.5em;text-align:center;font:12px/1 var(--mono);color:var(--faint)}
+.swatches{display:flex;gap:5px;margin-left:6px}
+.swatch{width:16px;height:16px;padding:0;border-radius:50%;cursor:pointer;border:1px solid var(--line)!important}
+.swatch.on{outline:2px solid var(--seal);outline-offset:1px}
+.swatch[data-theme="paper"]{background:#f8f5ef}
+.swatch[data-theme="warm"]{background:#e8d3a8}
+.swatch[data-theme="green"]{background:#b9cdb0}
+.swatch[data-theme="night"]{background:#2b2a25}
+
+/* 布局 */
+.layout{
+  position:relative;z-index:1;display:grid;grid-template-columns:190px minmax(0,1fr);
+  gap:34px;max-width:1080px;margin:0 auto;padding:26px 22px 80px;
+}
+.side{align-self:start;position:sticky;top:66px;max-height:calc(100dvh - 96px);overflow-y:auto}
+.section{margin-bottom:24px}
+.section .sect-h{font:11px/1 var(--mono);letter-spacing:.12em;color:var(--faint);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section .sect-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.section button{
+  display:block;width:100%;text-align:left;appearance:none;background:transparent;border:0;
+  border-left:2px solid var(--line);padding:6px 10px;cursor:pointer;
+  font:13px/1.5 var(--song);color:var(--ink2);
+}
+.section button:hover{color:var(--seal)}
+.section button.on{border-left-color:var(--seal);color:var(--ink)}
+.section.books button{font-family:var(--kai);font-size:14px}
+
+.read{max-width:720px}
+.bookhead{margin:0 0 26px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.bookhead h1{font-family:var(--kai);font-weight:400;font-size:26px;margin:0;color:var(--ink)}
+.chapter{scroll-margin-top:74px;padding-bottom:46px}
+.chapter h2{
+  font-family:var(--kai);font-weight:400;font-size:22px;color:var(--ink);
+  margin:0 0 20px;padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+.chapter p{
+  font-size:var(--fs,17px);line-height:1.95;color:var(--ink);
+  margin:0 0 1.1em;text-indent:2em;text-align:justify;
+}
+.empty{color:var(--faint);font:13px/1.8 var(--song)}
+
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr;gap:18px;padding:18px 16px 60px}
+  .side{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .section{margin-bottom:14px}
+  .section button{display:inline-block;width:auto;margin:0 8px 0 0;border-left:0;border-bottom:2px solid var(--line)}
+  .section button.on{border-left:0;border-bottom-color:var(--seal)}
+  .bar{gap:10px;padding:10px 16px;flex-wrap:wrap}
+  .bar .book{font-size:14px}
+  .tools .label{display:none}
+}
+</style>
+</head>
+<body data-theme="paper">
+
+<header class="bar">
+  <a class="back" href="../index.html">← 蓝桥春雪</a>
+  <span class="book" id="booktitle">小说</span>
+  <div class="tools">
+    <span class="label">字号</span>
+    <button type="button" id="fsDown" aria-label="减小字号">A−</button>
+    <span class="fsval" id="fsVal">17</span>
+    <button type="button" id="fsUp" aria-label="增大字号">A+</button>
+    <div class="swatches" id="swatches">
+      <button type="button" class="swatch on" data-theme="paper" aria-label="纸白"></button>
+      <button type="button" class="swatch" data-theme="warm" aria-label="米黄"></button>
+      <button type="button" class="swatch" data-theme="green" aria-label="护眼绿"></button>
+      <button type="button" class="swatch" data-theme="night" aria-label="夜间"></button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="section books" id="books"><div class="sect-h">书架</div></div>
+    <div class="section" id="toc"><div class="sect-h">目录</div></div>
+  </aside>
+  <main class="read" id="read"></main>
+</div>
+
+<script>
+const PREF_KEY = 'radia-novel-prefs';
+const BOOK_LIST = 'books.txt';
+
+const $ = id => document.getElementById(id);
+const bookBox = $('books');
+const toc = $('toc');
+const read = $('read');
+
+function loadPrefs(){
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+    return {
+      fs: Math.min(28, Math.max(14, Number(p.fs) || 17)),
+      theme: ['paper','warm','green','night'].includes(p.theme) ? p.theme : 'paper'
+    };
+  } catch (_) { return { fs:17, theme:'paper' }; }
+}
+function savePrefs(){
+  try { localStorage.setItem(PREF_KEY, JSON.stringify({ fs: state.fs, theme: state.theme })); } catch (_) {}
+}
+const state = loadPrefs();
+state.books = [];
+state.current = null;
+
+function applyPrefs(){
+  document.body.style.setProperty('--fs', state.fs + 'px');
+  document.body.dataset.theme = state.theme;
+  $('fsVal').textContent = state.fs;
+  document.querySelectorAll('.swatch').forEach(b => {
+    b.classList.toggle('on', b.dataset.theme === state.theme);
+  });
+  savePrefs();
+}
+
+$('fsDown').addEventListener('click', () => { state.fs = Math.max(14, state.fs - 1); applyPrefs(); });
+$('fsUp').addEventListener('click', () => { state.fs = Math.min(28, state.fs + 1); applyPrefs(); });
+document.querySelectorAll('.swatch').forEach(b => {
+  b.addEventListener('click', () => { state.theme = b.dataset.theme; applyPrefs(); });
+});
+
+/* 解析书单：# 注释，每行 书名|文件名 */
+function parseBookList(text){
+  return text.replace(/\r/g, '').split('\n')
+    .map(l => l.trim())
+    .filter(l => l && !l.startsWith('#'))
+    .map(l => {
+      const at = l.indexOf('|');
+      if (at < 0) return null;
+      return { title: l.slice(0, at).trim(), file: l.slice(at + 1).trim() };
+    })
+    .filter(b => b && b.title && b.file);
+}
+
+/* 解析正文：以 # 开头的行作为章节标题 */
+function parse(text){
+  const lines = text.replace(/\r/g, '').split('\n');
+  const chapters = [];
+  let current = null;
+  const flush = () => {
+    if (!current) return;
+    const paras = [];
+    let buf = [];
+    for (const line of current._raw){
+      if (line.trim() === ''){
+        if (buf.length){ paras.push(buf.join('\n')); buf = []; }
+      } else {
+        buf.push(line);
+      }
+    }
+    if (buf.length) paras.push(buf.join('\n'));
+    current.paras = paras;
+    delete current._raw;
+  };
+  for (const line of lines){
+    if (/^#\s+/.test(line)){
+      flush();
+      current = { title: line.replace(/^#\s+/, '').trim(), _raw: [] };
+      chapters.push(current);
+    } else if (current){
+      current._raw.push(line);
+    }
+  }
+  flush();
+  return chapters;
+}
+
+function renderBooks(){
+  bookBox.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'sect-h';
+  head.textContent = '书架';
+  bookBox.append(head);
+  state.books.forEach(b => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = b.title;
+    if (state.current && b.file === state.current.file) button.classList.add('on');
+    button.addEventListener('click', () => openBook(b));
+    bookBox.append(button);
+  });
+}
+
+function renderToc(chapters){
+  toc.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'sect-h';
+  head.textContent = '目录';
+  toc.append(head);
+  const links = [];
+  chapters.forEach((ch, i) => {
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.textContent = ch.title;
+    link.addEventListener('click', () => {
+      const sec = document.getElementById('ch-' + i);
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    toc.append(link);
+    links.push(link);
+  });
+  return links;
+}
+
+function renderBook(book, text){
+  $('booktitle').textContent = book.title;
+  const chapters = parse(text);
+  renderBooks();
+
+  read.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'bookhead';
+  const h1 = document.createElement('h1');
+  h1.textContent = book.title;
+  head.append(h1);
+  read.append(head);
+
+  if (!chapters.length){
+    const e = document.createElement('p');
+    e.className = 'empty';
+    e.textContent = '这本书还没有内容。在 ' + book.file + ' 里按「# 章节标题」的格式写，保存后刷新即可。';
+    read.append(e);
+    renderToc([]);
+    return;
+  }
+
+  const links = renderToc(chapters);
+  chapters.forEach((ch, i) => {
+    const sec = document.createElement('section');
+    sec.className = 'chapter';
+    sec.id = 'ch-' + i;
+    const h = document.createElement('h2');
+    h.textContent = ch.title;
+    sec.append(h);
+    ch.paras.forEach(t => {
+      const p = document.createElement('p');
+      p.textContent = t;
+      sec.append(p);
+    });
+    read.append(sec);
+  });
+
+  if ('IntersectionObserver' in window){
+    const seen = new Map();
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(en => seen.set(en.target.id, en.isIntersecting));
+      for (let i = 0; i < chapters.length; i++){
+        if (seen.get('ch-' + i)){
+          links.forEach(l => l.classList.remove('on'));
+          if (links[i]) links[i].classList.add('on');
+          break;
+        }
+      }
+    }, { rootMargin: '-70px 0px -65% 0px', threshold: 0 });
+    document.querySelectorAll('.chapter').forEach(s => obs.observe(s));
+  }
+  if (links[0]) links[0].classList.add('on');
+  window.scrollTo({ top: 0 });
+}
+
+async function openBook(book){
+  state.current = book;
+  try {
+    const res = await fetch(book.file, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    renderBook(book, await res.text());
+  } catch (err){
+    $('booktitle').textContent = book.title;
+    renderBooks();
+    read.replaceChildren();
+    const e = document.createElement('p');
+    e.className = 'empty';
+    e.textContent = '读取 ' + book.file + ' 失败：' + err.message + '。请确认文件与本页面在同一目录，并通过网站地址访问。';
+    read.append(e);
+  }
+}
+
+async function boot(){
+  applyPrefs();
+  try {
+    const res = await fetch(BOOK_LIST, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    state.books = parseBookList(await res.text());
+    if (!state.books.length){
+      renderBooks();
+      read.replaceChildren();
+      const e = document.createElement('p');
+      e.className = 'empty';
+      e.textContent = '书架是空的。在 books.txt 里加一行「书名|文件名」就能添一本书。';
+      read.append(e);
+      return;
+    }
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const target = state.books.find(b => b.file === hash) || state.books[0];
+    openBook(target);
+  } catch (err){
+    renderBooks();
+    read.replaceChildren();
+    const e = document.createElement('p');
+    e.className = 'empty';
+    e.textContent = '读取书单失败：' + err.message + '。请确认 books.txt 与本页面在同一目录，并通过网站地址访问。';
+    read.append(e);
+  }
+}
+boot();
+</script>
+</body>
+</html>
