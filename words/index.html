@@ -1912,6 +1912,116 @@
       // ========================
       // VOCAB / EXCEL / URL / ENRICH
       // ========================
+      function isPhoneticToken(s) {
+        return /^\/[^\/]+\/$|^\[[^\]]+\]$/.test(String(s || '').trim());
+      }
+
+      function isTitleOrNoiseLine(line) {
+        if (!line) return true;
+        if (/^(#|\/\/)/.test(line)) return true;
+        if (/^[-=*_~—–]{3,}$/.test(line)) return true;
+        if (!/[A-Za-z]/.test(line)) return true;
+        if (/^[【\[(（]?[A-Z][】\])）.:：\-—\s]*$/.test(line)) return true;
+        if (/^(unit|lesson|list|chapter|day|part|section|page|vol|book|group)\s*\d+\b/i.test(line) && !/[\u4e00-\u9fff].*[a-z]/i.test(line)) {
+          return true;
+        }
+        if (/^(word|english|term|vocabulary|单词|英文|词汇表?|四级词汇|六级词汇|考研词汇)(\s|\t|,|，|$)/i.test(line) && !/(\[[^\]]+\]|\/[^\/]+\/)/.test(line)) {
+          return true;
+        }
+        return false;
+      }
+
+      function parseSingleWordLine(rawLine) {
+        let line = String(rawLine || '').replace(/\u00a0/g, ' ').trim();
+        if (isTitleOrNoiseLine(line)) return null;
+        line = line.replace(/^\d{1,5}(?:\s*[.)、）\]]\s+|\t+)/, '').trim();
+        if (!line || !/^[A-Za-z]/.test(line)) return null;
+
+        let word = '', phonetic = '', meaning = '', forms = '', phrases = '', example = '';
+
+        // 1. Tabular formats (Excel / TSV / pipe)
+        if (line.includes('\t') || line.includes(' | ')) {
+          let parts = (line.includes('\t') ? line.split('\t') : line.split(' | '))
+            .map(s => s.trim().replace(/^["']|["']$/g, ''));
+          if (parts.length >= 2 && /^\d+$/.test(parts[0]) && /^[A-Za-z]/.test(parts[1])) {
+            parts = parts.slice(1);
+          }
+          word = parts[0] || '';
+          if (!word || /^(word|english|term|vocabulary|单词|英文|序号|编号|no\.?|id)$/i.test(word)) return null;
+          if (parts.length === 1 && /\s/.test(word)) {
+            return parseSingleWordLine(word);
+          }
+          if (parts.length >= 6) { [ , phonetic, meaning, forms, phrases ] = parts; example = parts.slice(5).join(', '); }
+          else if (parts.length === 5) [ , phonetic, meaning, forms, phrases ] = parts;
+          else if (parts.length === 4) [ , phonetic, meaning, forms ] = parts;
+          else if (parts.length === 3) {
+            if (isPhoneticToken(parts[1])) { phonetic = parts[1]; meaning = parts[2]; }
+            else if (isPhoneticToken(parts[2])) { phonetic = parts[2]; meaning = parts[1]; }
+            else { phonetic = parts[1]; meaning = parts[2]; }
+          } else if (parts.length === 2) {
+            if (isPhoneticToken(parts[1])) phonetic = parts[1];
+            else meaning = parts[1];
+          }
+          if (!phonetic && !meaning && /\s/.test(word)) {
+            const sub = parseSingleWordLine(word);
+            if (sub) return sub;
+          }
+        }
+        // 2. Inline phonetic pattern: "abandon [ə'bændən] vt.丢弃；放弃，抛弃"
+        else if (/^([A-Za-z][A-Za-z'’.\-\s]*?)\s+(\[[^\]]+\]|\/[^\/]+\/)\s*(.*)$/.test(line)) {
+          const m = line.match(/^([A-Za-z][A-Za-z'’.\-\s]*?)\s+(\[[^\]]+\]|\/[^\/]+\/)\s*(.*)$/);
+          word = m[1].trim();
+          phonetic = m[2].trim();
+          meaning = m[3].trim();
+        }
+        // 3. English word + POS tag + meaning (e.g., "a art.一(个)；每一(个)")
+        else if (/^([A-Za-z][A-Za-z'’.\-]*)\s+((?:n|v|vt|vi|a|adj|ad|adv|prep|conj|pron|art|num|int|aux|pl|abbr|phr|pref|suff)\.(?:[\s\S]*))$/i.test(line)) {
+          const m = line.match(/^([A-Za-z][A-Za-z'’.\-]*)\s+((?:n|v|vt|vi|a|adj|ad|adv|prep|conj|pron|art|num|int|aux|pl|abbr|phr|pref|suff)\.(?:[\s\S]*))$/i);
+          word = m[1].trim();
+          meaning = m[2].trim();
+        }
+        // 4. English word/phrase + Chinese meaning (space-separated, before checking commas)
+        else if (/^([A-Za-z][A-Za-z'’.\-\s]{0,36}?)\s+([\u4e00-\u9fff].*)$/.test(line)) {
+          const m = line.match(/^([A-Za-z][A-Za-z'’.\-\s]{0,36}?)\s+([\u4e00-\u9fff].*)$/);
+          word = m[1].trim();
+          meaning = m[2].trim();
+        }
+        // 5. Standard CSV (ASCII comma) or " - "
+        else if (line.includes(',') || line.includes(' - ')) {
+          const parts = (line.includes(',') ? line.split(',') : line.split(' - '))
+            .map(s => s.trim().replace(/^["']|["']$/g, ''));
+          word = parts[0] || '';
+          if (!word || /^(word|english|term|单词)$/i.test(word)) return null;
+          if (parts.length >= 6) { [ , phonetic, meaning, forms, phrases ] = parts; example = parts.slice(5).join(', '); }
+          else if (parts.length === 5) [ , phonetic, meaning, forms, phrases ] = parts;
+          else if (parts.length === 4) [ , phonetic, meaning, forms ] = parts;
+          else if (parts.length === 3) [ , phonetic, meaning ] = parts;
+          else if (parts.length === 2) {
+            if (isPhoneticToken(parts[1])) phonetic = parts[1];
+            else meaning = parts[1];
+          }
+        }
+        // 6. Bare English word
+        else if (/^[A-Za-z][A-Za-z'’.\-]{0,40}$/.test(line)) {
+          word = line;
+        }
+        // 7. Short bare English phrase (<= 4 words)
+        else if (/^[A-Za-z][A-Za-z'’.\-]+(?:\s+[A-Za-z'’.\-]+){1,3}$/.test(line)) {
+          word = line;
+        } else {
+          return null;
+        }
+
+        word = word.replace(/^[\s"'*•·-]+|[\s"'*•·,;:，；：]+$/g, '').trim();
+        if (!word) return null;
+        if (/[\u4e00-\u9fff\[\]\/]/.test(word)) return null;
+        if (word.length > 45) return null;
+        if (/^(word|english|term|vocabulary|section|chapter|unit|lesson|list)$/i.test(word)) return null;
+        if (word.length === 1 && !meaning && word !== 'a' && word !== 'A' && word !== 'I') return null;
+
+        return { word, phonetic, meaning, forms, phrases, example };
+      }
+
       function parseImportedText(text) {
         const trimmed = (text || '').trim();
         if (!trimmed) return [];
@@ -1920,44 +2030,25 @@
             const p = JSON.parse(trimmed);
             const arr = Array.isArray(p) ? p : (p.words || []);
             return arr.map(x => {
-              if (typeof x === 'string') return { word: x.trim(), phonetic: '', meaning: '', forms: '', phrases: '', example: '' };
+              if (typeof x === 'string') return parseSingleWordLine(x);
               const rp = x.phrases || x.collocations || '';
+              const w = String(x.word || x.en || x.term || '').trim();
+              if (!w) return null;
               return {
-                word: String(x.word || x.en || x.term || '').trim(),
+                word: w,
                 phonetic: String(x.phonetic || x.ipa || '').trim(),
                 meaning: String(x.meaning || x.zh || x.definition || '').trim(),
                 forms: Array.isArray(x.forms) ? x.forms.join(' · ') : String(x.forms || '').trim(),
                 phrases: Array.isArray(rp) ? rp.join(' · ') : String(rp).trim(),
                 example: String(x.example || x.sentence || '').trim()
               };
-            }).filter(x => x.word);
+            }).filter(Boolean);
           } catch (e) {}
         }
         const out = [];
         for (const raw of trimmed.split(/\r?\n/)) {
-          const line = raw.trim();
-          if (!line || line.startsWith('#')) continue;
-          let parts;
-          if (line.includes('\t')) parts = line.split('\t');
-          else if (line.includes(' | ')) parts = line.split(' | ');
-          else if (line.includes(',')) parts = line.split(',');
-          else if (line.includes('，')) parts = line.split('，');
-          else if (line.includes(' - ')) parts = line.split(' - ');
-          else parts = [line];
-          parts = parts.map(p => p.trim().replace(/^["']|["']$/g, ''));
-          const word = parts[0];
-          if (!word) continue;
-          if (out.length === 0 && /^(word|english|term|单词)$/i.test(word)) continue;
-          let phonetic = '', meaning = '', forms = '', phrases = '', example = '';
-          if (parts.length >= 6) { [ , phonetic, meaning, forms, phrases ] = parts; example = parts.slice(5).join(', '); }
-          else if (parts.length === 5) [ , phonetic, meaning, forms, phrases ] = parts;
-          else if (parts.length === 4) [ , phonetic, meaning, forms ] = parts;
-          else if (parts.length === 3) [ , phonetic, meaning ] = parts;
-          else if (parts.length === 2) {
-            if (/^\/.*\/$|^\[.*\]$/.test(parts[1])) phonetic = parts[1];
-            else meaning = parts[1];
-          }
-          out.push({ word, phonetic, meaning, forms, phrases, example });
+          const item = parseSingleWordLine(raw);
+          if (item) out.push(item);
         }
         return out;
       }
@@ -2040,10 +2131,16 @@
       });
 
       document.getElementById('previewImportBtn').addEventListener('click', () => {
-        const parsed = parseImportedText(document.getElementById('bulkPasteInput').value);
+        const rawText = document.getElementById('bulkPasteInput').value;
+        const nonEmpty = rawText.split(/\r?\n/).filter(l => l.trim()).length;
+        const parsed = parseImportedText(rawText);
         const el = document.getElementById('importPreview');
         if (!parsed.length) { el.innerHTML = '<span style="color:var(--red);">未识别到有效单词。</span>'; return; }
-        el.innerHTML = `<span style="color:var(--teal);">✓ 已解析 <strong>${parsed.length}</strong> 个单词</span>（示例：${parsed.slice(0, 4).map(x => esc(x.word)).join('、')}）`;
+        const withIpa = parsed.filter(x => x.phonetic).length;
+        const withMeaning = parsed.filter(x => x.meaning).length;
+        const skipped = (!rawText.trim().startsWith('[') && !rawText.trim().startsWith('{')) ? Math.max(0, nonEmpty - parsed.length) : 0;
+        const skipTip = skipped > 0 ? `，已自动跳过 ${skipped} 行标题/无关行` : '';
+        el.innerHTML = `<span style="color:var(--teal);">✓ 已解析 <strong>${parsed.length}</strong> 个单词</span>（含音标 ${withIpa} · 含释义 ${withMeaning}${skipTip}）<br>示例：${parsed.slice(0, 3).map(x => `<strong>${esc(x.word)}</strong>${x.phonetic ? ' ' + esc(x.phonetic) : ''}${x.meaning ? ' ' + esc(x.meaning.slice(0, 14)) : ''}`).join(' ｜ ')}`;
       });
 
       document.getElementById('confirmImportBtn').addEventListener('click', () => {
