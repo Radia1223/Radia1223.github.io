@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f5ef">
+<title>个人网盘 · 蓝桥春雪</title>
+<link rel="stylesheet" href="../school/base.css">
+<style>
+.app{max-width:860px}
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.toolbar input[type=text]{
+  font:12.5px/1.5 var(--mono);color:var(--ink);background:rgba(255,253,249,.75);
+  border:1px solid var(--line);border-bottom:2px solid var(--line);
+  padding:5px 8px;border-radius:2px;outline:none;min-width:140px;flex:1 1 160px;
+}
+.toolbar input[type=text]:focus{border-bottom-color:var(--zhu)}
+.pathbar{
+  display:flex;align-items:center;gap:4px;flex-wrap:wrap;
+  padding:6px 10px;border:1px solid var(--line);background:rgba(255,253,249,.6);
+  font-size:12px;color:var(--ink2);margin-bottom:10px;
+}
+.pathbar .seg{cursor:pointer;color:var(--ink);padding:1px 4px;border-radius:2px}
+.pathbar .seg:hover{background:var(--wash);color:var(--zhu)}
+.pathbar .sep{color:var(--faint)}
+.dropzone{
+  border:1px dashed var(--faint);background:rgba(255,253,249,.45);
+  padding:14px 12px;text-align:center;color:var(--ink2);font-size:12px;
+  cursor:pointer;margin-bottom:12px;transition:all .15s;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--zhu);background:rgba(165,56,47,.04);color:var(--ink)}
+.filelist{border:1px solid var(--line);background:rgba(255,253,249,.55)}
+.frow{
+  display:grid;grid-template-columns:minmax(0,1fr) 76px auto;gap:10px;align-items:center;
+  padding:8px 10px;border-bottom:1px solid var(--line);font-size:12.5px;
+}
+.frow:last-child{border-bottom:0}
+.frow:hover{background:var(--wash)}
+.fname{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.fname .ico{flex:none;width:1.6em;text-align:center}
+.fname .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fname.dir .txt{font-weight:600;color:var(--ink)}
+.fsize{font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap}
+.fops{display:flex;gap:5px;flex-wrap:nowrap}
+.fops button{padding:3px 8px;font-size:11px}
+.fops button.danger:hover:not(:disabled){color:var(--paper-lit);background:var(--zhu);border-color:var(--zhu)}
+.empty{padding:26px 12px;text-align:center;color:var(--faint);font-size:12px}
+.modal{
+  position:fixed;inset:0;z-index:90;background:rgba(30,25,18,.48);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.modal[hidden]{display:none}
+.modal-box{
+  width:100%;max-width:760px;max-height:88dvh;display:flex;flex-direction:column;
+  background:var(--paper);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.28);
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink2);
+}
+.modal-body{padding:12px;overflow:auto;flex:1;min-height:0}
+.modal-body pre{
+  margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.65 var(--mono);
+  background:rgba(255,253,249,.8);border:1px solid var(--line);padding:10px;
+}
+.modal-body img{display:block;max-width:100%;max-height:70dvh;margin:0 auto}
+.modal-body iframe{width:100%;height:70dvh;border:1px solid var(--line);background:#fff}
+.modal-foot{padding:8px 12px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.note-box{
+  font-size:11.5px;line-height:1.7;color:var(--ink2);background:rgba(255,253,249,.65);
+  border:1px solid var(--line);padding:8px 10px;margin:8px 0;
+}
+@media (max-width:640px){
+  .frow{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  .fsize{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" tabindex="-1">
+  <header class="head">
+    <div class="crumb"><a href="../index.html">蓝桥春雪</a> / 网盘 / 个人网盘</div>
+    <div class="head-row">
+      <div>
+        <h1 class="title">个人网盘<span class="dot"></span></h1>
+        <div class="sub">GitHub 轻量云盘 · 支持文件夹、拖拽/粘贴上传、在线预览 · 单文件建议 ≤ 25MB</div>
+      </div>
+      <button id="openCfgBtn" style="margin-bottom:2px;">仓库 / 密文设置</button>
+    </div>
+    <div class="rule"></div>
+  </header>
+
+  <main class="body">
+    <div class="kv" id="cfginfo"></div>
+
+    <div class="field" id="pwfield">
+      <label for="pw">密码</label>
+      <input type="password" id="pw" placeholder="输入解锁密码（与上传作业相同，仅内存解密）" autocomplete="off">
+      <button id="unlock" class="primary">解锁进入</button>
+    </div>
+
+    <div id="main" hidden>
+      <div class="pathbar" id="pathbar"></div>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="筛选当前目录文件名...">
+        <button id="newFolderBtn">新建文件夹</button>
+        <button id="refreshBtn">刷新</button>
+        <button id="pickFileBtn" class="primary">上传文件</button>
+        <input type="file" id="fileInput" multiple style="display:none">
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        点击选择、拖拽多个文件到此处，或直接按 <kbd>Ctrl+V</kbd> 粘贴文件/截图上传（同名自动覆盖，单文件 ≤ 25MB）
+      </div>
+
+      <div class="filelist" id="filelist">
+        <div class="empty">正在加载目录...</div>
+      </div>
+    </div>
+
+    <div class="log" id="log"></div>
+  </main>
+
+  <footer class="status">
+    <span>↵ 解锁</span>
+    <span>Ctrl+V 粘贴上传</span>
+    <span id="statCount">未解锁</span>
+    <span class="right"><a href="../index.html" style="color:inherit;text-decoration:none;">返回主站</a></span>
+  </footer>
+</div>
+
+<!-- 预览弹窗 -->
+<div class="modal" id="previewModal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="previewTitle">预览</span>
+      <button id="closePreviewBtn">关闭 [Esc]</button>
+    </div>
+    <div class="modal-body" id="previewBody"></div>
+  </div>
+</div>
+
+<!-- 仓库与密文配置弹窗 -->
+<div class="modal" id="cfgModal" hidden>
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-head">
+      <span>仓库与私有网盘配置</span>
+      <button id="closeCfgBtn">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="note-box">
+        默认复用主站公开仓库 <code>Radia1223/Radia1223.github.io</code> 的 <code>drive/</code> 目录。<br>
+        如需<strong>真正私密</strong>且不占主站体积，可新建一个 <strong>Private</strong> 仓库（如 <code>Radia1223/my-drive</code>），用下方生成器加密对应 Token 后填入保存即可。
+      </div>
+      <div class="field">
+        <label for="cfgRepo">仓库</label>
+        <input type="text" id="cfgRepo" placeholder="用户名/仓库名">
+      </div>
+      <div class="field">
+        <label for="cfgPrefix">根目录</label>
+        <input type="text" id="cfgPrefix" placeholder="如 drive（留空表示仓库根目录）">
+      </div>
+      <div class="field">
+        <label for="cfgCipher">密文</label>
+        <input type="text" id="cfgCipher" placeholder="CIPHER_B64 密文">
+      </div>
+
+      <div style="border-top:1px solid var(--line);margin:14px 0 10px;padding-top:10px;font-size:12px;color:var(--ink2);">
+        <strong>本地密文生成器</strong>（PBKDF2 250000 + AES-GCM，完全在浏览器本地计算）
+      </div>
+      <div class="field">
+        <label for="genToken">Token</label>
+        <input type="password" id="genToken" placeholder="github_pat_...（需该仓库 Contents 读写权限）" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="genPw">新密码</label>
+        <input type="password" id="genPw" placeholder="设置解锁密码" autocomplete="off">
+        <button id="genCipherBtn">生成并填入</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="resetCfgBtn">恢复默认</button>
+      <button id="saveCfgBtn" class="primary">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_CFG = {
+  repo: 'Radia1223/Radia1223.github.io',
+  prefix: 'drive',
+  cipher: '72ajF6H6cvL+eC5/rrBzVpOcU0LzT+mODthzWNZ4M2392ERj+AUPjKQLLLwHu2sppqOs7jB+so7wnO86q+EJ9nl7FJ0jRUj2y8k/oKyDPn5Z+G7fpp5QcySl8QEwmorCa6kFPgaWbkCtV6hbUK0Hz7Li2gYnvltrP6MirvO3xWncjm91g9iSR1s='
+};
+const CFG_KEY = 'radia_drive_cfg_v1';
+const API = 'https://api.github.com';
+const MAX_BYTES = 25 * 1024 * 1024;
+
+const $ = s => document.querySelector(s);
+let cfg = loadCfg();
+let TOKEN = null;
+let curSubPath = '';
+let curItems = [];
+let previewObjUrl = null;
+
+function loadCfg() {
+  try {
+    const raw = localStorage.getItem(CFG_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        repo: String(p.repo || DEFAULT_CFG.repo).trim(),
+        prefix: String(p.prefix ?? DEFAULT_CFG.prefix).replace(/^\/+|\/+$/g, ''),
+        cipher: String(p.cipher || DEFAULT_CFG.cipher).trim()
+      };
+    }
+  } catch (e) {}
+  return { ...DEFAULT_CFG };
+}
+
+function log(msg, cls) {
+  const p = document.createElement('p');
+  if (cls) p.className = cls;
+  p.textContent = msg;
+  $('#log').appendChild(p);
+  p.scrollIntoView({ block: 'end' });
+}
+
+function renderCfgInfo() {
+  const rootLabel = cfg.prefix ? `/${cfg.prefix}` : '/';
+  $('#cfginfo').innerHTML =
+    `<div class="row"><span class="k">仓库</span><span class="v">${esc(cfg.repo)}</span></div>` +
+    `<div class="row"><span class="k">根目录</span><span class="v">${esc(rootLabel)}</span></div>` +
+    `<div class="row"><span class="k">状态</span><span class="v ${TOKEN ? 'hi' : 'warn'}">${TOKEN ? '已解锁（令牌仅存于内存）' : '待解锁'}</span></div>`;
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function bytesToB64(buf) {
+  let s = '';
+  const u = new Uint8Array(buf);
+  for (let i = 0; i < u.length; i += 0x8000) {
+    s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  }
+  return btoa(s);
+}
+
+async function deriveKey(pw, salt, usages) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, usages
+  );
+}
+
+async function encryptToken(token, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(token)));
+  const out = new Uint8Array(salt.length + iv.length + ct.length);
+  out.set(salt, 0); out.set(iv, 16); out.set(ct, 28);
+  return bytesToB64(out);
+}
+
+async function unlock() {
+  const pw = $('#pw').value;
+  if (!pw) return log('✗ 先输入密码', 'err');
+  if (!cfg.cipher) return log('✗ 未配置密文，请点击右上角「仓库 / 密文设置」', 'err');
+  $('#unlock').disabled = true;
+  try {
+    log('… 解锁中');
+    const raw = b64ToBytes(cfg.cipher);
+    const salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+    const key = await deriveKey(pw, salt, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    TOKEN = new TextDecoder().decode(pt);
+    log('✓ 解锁成功，令牌仅保留在当前页面内存', 'ok');
+    $('#pwfield').hidden = true;
+    $('#main').hidden = false;
+    renderCfgInfo();
+    await loadDir('');
+  } catch (e) {
+    log('✗ 密码不对或密文损坏', 'err');
+    $('#unlock').disabled = false;
+  }
+}
+
+function fullPath(sub) {
+  const parts = [];
+  if (cfg.prefix) parts.push(cfg.prefix);
+  if (sub) parts.push(sub.replace(/^\/+|\/+$/g, ''));
+  return parts.join('/');
+}
+
+function encodePath(p) {
+  return p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+}
+
+function authHeaders(extra) {
+  return Object.assign({
+    'Authorization': 'Bearer ' + TOKEN,
+    'Accept': 'application/vnd.github+json'
+  }, extra || {});
+}
+
+function fmtSize(n) {
+  if (n === undefined || n === null) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function fileIcon(name, type) {
+  if (type === 'dir') return '📁';
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) return '🖼️';
+  if (ext === 'pdf') return '📕';
+  if (['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'csv'].includes(ext)) return '📊';
+  if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return '📦';
+  if (['mp3', 'wav', 'm4a', 'ogg'].includes(ext)) return '🎵';
+  if (['mp4', 'webm', 'mov'].includes(ext)) return '🎬';
+  if (['txt', 'md', 'json', 'js', 'ts', 'py', 'html', 'css', 'yml', 'yaml', 'xml'].includes(ext)) return '📄';
+  return '📎';
+}
+
+function isPreviewable(name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  return ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'pdf', 'txt', 'md', 'json', 'csv', 'tsv', 'js', 'ts', 'py', 'html', 'css', 'xml', 'yml', 'yaml', 'log'].includes(ext);
+}
+
+function renderPathbar() {
+  const bar = $('#pathbar');
+  bar.innerHTML = '';
+  const rootSpan = document.createElement('span');
+  rootSpan.className = 'seg';
+  rootSpan.textContent = '~/' + (cfg.prefix || '');
+  rootSpan.addEventListener('click', () => loadDir(''));
+  bar.appendChild(rootSpan);
+
+  const segs = curSubPath ? curSubPath.split('/').filter(Boolean) : [];
+  let acc = '';
+  segs.forEach(seg => {
+    const sep = document.createElement('span');
+    sep.className = 'sep';
+    sep.textContent = '/';
+    bar.appendChild(sep);
+
+    acc = acc ? acc + '/' + seg : seg;
+    const target = acc;
+    const s = document.createElement('span');
+    s.className = 'seg';
+    s.textContent = seg;
+    s.addEventListener('click', () => loadDir(target));
+    bar.appendChild(s);
+  });
+}
+
+async function loadDir(sub) {
+  curSubPath = (sub || '').replace(/^\/+|\/+$/g, '');
+  renderPathbar();
+  $('#filelist').innerHTML = '<div class="empty">加载中...</div>';
+  const fp = fullPath(curSubPath);
+  const url = fp
+    ? `${API}/repos/${cfg.repo}/contents/${encodePath(fp)}?t=${Date.now()}`
+    : `${API}/repos/${cfg.repo}/contents?t=${Date.now()}`;
+  try {
+    const r = await fetch(url, { headers: authHeaders() });
+    if (r.status === 404) {
+      curItems = [];
+      renderFileList();
+      $('#statCount').textContent = '空目录（上传第一个文件将自动创建）';
+      return;
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    curItems = (Array.isArray(data) ? data : []).filter(x => x.name !== '.keep');
+    curItems.sort((a, b) => {
+      if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
+      return a.name.localeCompare(b.name, 'zh-CN');
+    });
+    renderFileList();
+  } catch (e) {
+    $('#filelist').innerHTML = `<div class="empty">读取失败：${esc(e.message)}</div>`;
+    log('✗ 读取目录失败：' + e.message, 'err');
+  }
+}
+
+function renderFileList() {
+  const q = ($('#searchInput').value || '').trim().toLowerCase();
+  const list = curItems.filter(x => !q || x.name.toLowerCase().includes(q));
+  const box = $('#filelist');
+  box.innerHTML = '';
+
+  if (curSubPath) {
+    const up = document.createElement('div');
+    up.className = 'frow';
+    up.innerHTML = '<div class="fname dir"><span class="ico">↩️</span><span class="txt">.. 返回上一级</span></div><div class="fsize"></div><div class="fops"></div>';
+    up.querySelector('.fname').addEventListener('click', () => {
+      const parts = curSubPath.split('/').filter(Boolean);
+      parts.pop();
+      loadDir(parts.join('/'));
+    });
+    box.appendChild(up);
+  }
+
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = q ? '没有匹配的文件' : '当前目录还没有文件，拖拽或点「上传文件」即可存入';
+    box.appendChild(empty);
+  } else {
+    list.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'frow';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'fname' + (item.type === 'dir' ? ' dir' : '');
+      nameEl.innerHTML = `<span class="ico">${fileIcon(item.name, item.type)}</span><span class="txt" title="${esc(item.name)}">${esc(item.name)}</span>`;
+      if (item.type === 'dir') {
+        nameEl.addEventListener('click', () => loadDir(curSubPath ? `${curSubPath}/${item.name}` : item.name));
+      } else if (isPreviewable(item.name)) {
+        nameEl.addEventListener('click', () => previewFile(item));
+      }
+
+      const sizeEl = document.createElement('div');
+      sizeEl.className = 'fsize';
+      sizeEl.textContent = item.type === 'dir' ? '文件夹' : fmtSize(item.size);
+
+      const ops = document.createElement('div');
+      ops.className = 'fops';
+      if (item.type === 'dir') {
+        const openBtn = document.createElement('button');
+        openBtn.textContent = '打开';
+        openBtn.addEventListener('click', () => loadDir(curSubPath ? `${curSubPath}/${item.name}` : item.name));
+        ops.appendChild(openBtn);
+      } else {
+        if (isPreviewable(item.name)) {
+          const pvBtn = document.createElement('button');
+          pvBtn.textContent = '预览';
+          pvBtn.addEventListener('click', () => previewFile(item));
+          ops.appendChild(pvBtn);
+        }
+        const dlBtn = document.createElement('button');
+        dlBtn.textContent = '下载';
+        dlBtn.addEventListener('click', () => downloadFile(item));
+        ops.appendChild(dlBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'danger';
+        delBtn.textContent = '删除';
+        delBtn.addEventListener('click', () => deleteFile(item));
+        ops.appendChild(delBtn);
+      }
+
+      row.append(nameEl, sizeEl, ops);
+      box.appendChild(row);
+    });
+  }
+
+  const dirs = curItems.filter(x => x.type === 'dir').length;
+  const files = curItems.length - dirs;
+  $('#statCount').textContent = `${dirs} 个文件夹 · ${files} 个文件`;
+}
+
+async function fetchFileBlob(item) {
+  const r = await fetch(`${API}/repos/${cfg.repo}/contents/${encodePath(item.path)}?t=${Date.now()}`, {
+    headers: { 'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/vnd.github.raw' }
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return await r.blob();
+}
+
+async function downloadFile(item) {
+  try {
+    log(`… 正在下载 ${item.name}`);
+    const blob = await fetchFileBlob(item);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    log(`✓ 已开始下载 ${item.name}`, 'ok');
+  } catch (e) {
+    log(`✗ 下载失败：${e.message}`, 'err');
+  }
+}
+
+async function previewFile(item) {
+  $('#previewTitle').textContent = `${item.name}（${fmtSize(item.size)}）`;
+  $('#previewBody').innerHTML = '<div class="empty">正在拉取预览...</div>';
+  $('#previewModal').hidden = false;
+  if (previewObjUrl) { URL.revokeObjectURL(previewObjUrl); previewObjUrl = null; }
+  try {
+    const blob = await fetchFileBlob(item);
+    const ext = (item.name.split('.').pop() || '').toLowerCase();
+    const body = $('#previewBody');
+    body.innerHTML = '';
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'].includes(ext)) {
+      previewObjUrl = URL.createObjectURL(blob);
+      const img = document.createElement('img');
+      img.src = previewObjUrl;
+      img.alt = item.name;
+      body.appendChild(img);
+    } else if (ext === 'pdf') {
+      const pdfBlob = new Blob([blob], { type: 'application/pdf' });
+      previewObjUrl = URL.createObjectURL(pdfBlob);
+      const iframe = document.createElement('iframe');
+      iframe.src = previewObjUrl;
+      body.appendChild(iframe);
+    } else {
+      const text = await blob.text();
+      const pre = document.createElement('pre');
+      pre.textContent = text.slice(0, 200000);
+      body.appendChild(pre);
+    }
+  } catch (e) {
+    $('#previewBody').innerHTML = `<div class="empty">预览失败：${esc(e.message)}</div>`;
+  }
+}
+
+async function getSha(path) {
+  const r = await fetch(`${API}/repos/${cfg.repo}/contents/${encodePath(path)}?t=${Date.now()}`, {
+    headers: authHeaders()
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('GET SHA HTTP ' + r.status);
+  return (await r.json()).sha || null;
+}
+
+async function putFile(path, b64Content, message) {
+  const sha = await getSha(path);
+  const payload = { message, content: b64Content };
+  if (sha) payload.sha = sha;
+  const r = await fetch(`${API}/repos/${cfg.repo}/contents/${encodePath(path)}`, {
+    method: 'PUT',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload)
+  });
+  if (!r.ok) throw new Error('PUT HTTP ' + r.status + ' ' + (await r.text()).slice(0, 100));
+}
+
+async function uploadFiles(fileList) {
+  if (!TOKEN) return log('✗ 请先解锁', 'err');
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  let ok = 0;
+  for (const f of files) {
+    if (f.size > MAX_BYTES) {
+      log(`✗ 跳过 ${f.name}（${fmtSize(f.size)} 超过 25MB 限制）`, 'err');
+      continue;
+    }
+    const safeName = (f.name || ('paste_' + Date.now() + '.png')).replace(/[\\/:*?"<>|]/g, '_');
+    const targetSub = curSubPath ? `${curSubPath}/${safeName}` : safeName;
+    const fp = fullPath(targetSub);
+    try {
+      log(`… 上传 ${safeName}（${fmtSize(f.size)}）`);
+      const b64 = bytesToB64(await f.arrayBuffer());
+      await putFile(fp, b64, 'drive upload: ' + safeName);
+      log(`✓ 已上传 ${safeName}`, 'ok');
+      ok++;
+    } catch (e) {
+      log(`✗ 上传 ${safeName} 失败：${e.message}`, 'err');
+    }
+  }
+  if (ok > 0) await loadDir(curSubPath);
+}
+
+async function deleteFile(item) {
+  if (!confirm(`确定从云端删除「${item.name}」吗？`)) return;
+  try {
+    log(`… 删除 ${item.name}`);
+    const r = await fetch(`${API}/repos/${cfg.repo}/contents/${encodePath(item.path)}`, {
+      method: 'DELETE',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ message: 'drive delete: ' + item.name, sha: item.sha })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    log(`✓ 已删除 ${item.name}`, 'ok');
+    await loadDir(curSubPath);
+  } catch (e) {
+    log(`✗ 删除失败：${e.message}`, 'err');
+  }
+}
+
+async function createFolder() {
+  const raw = prompt('输入新文件夹名称（不要包含斜杠 /）：');
+  if (!raw) return;
+  const name = raw.trim().replace(/[\\/:*?"<>|]/g, '_');
+  if (!name) return;
+  const targetSub = curSubPath ? `${curSubPath}/${name}/.keep` : `${name}/.keep`;
+  try {
+    log(`… 新建文件夹 ${name}`);
+    await putFile(fullPath(targetSub), '', 'drive mkdir: ' + name);
+    log(`✓ 已新建文件夹 ${name}`, 'ok');
+    await loadDir(curSubPath);
+  } catch (e) {
+    log(`✗ 新建失败：${e.message}`, 'err');
+  }
+}
+
+/* ---------- 事件绑定 ---------- */
+$('#unlock').addEventListener('click', unlock);
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+$('#searchInput').addEventListener('input', renderFileList);
+$('#refreshBtn').addEventListener('click', () => loadDir(curSubPath));
+$('#newFolderBtn').addEventListener('click', createFolder);
+$('#pickFileBtn').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', e => {
+  if (e.target.files.length) uploadFiles(e.target.files);
+  e.target.value = '';
+});
+
+const dz = $('#dropzone');
+dz.addEventListener('click', () => $('#fileInput').click());
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag');
+  if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
+});
+
+document.addEventListener('paste', e => {
+  if (!TOKEN || !$('#cfgModal').hidden) return;
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  const files = [];
+  for (const it of items) {
+    if (it.kind === 'file') {
+      const f = it.getAsFile();
+      if (f) files.push(f);
+    }
+  }
+  if (files.length) { e.preventDefault(); uploadFiles(files); }
+});
+
+function closePreview() {
+  $('#previewModal').hidden = true;
+  $('#previewBody').innerHTML = '';
+  if (previewObjUrl) { URL.revokeObjectURL(previewObjUrl); previewObjUrl = null; }
+}
+$('#closePreviewBtn').addEventListener('click', closePreview);
+$('#previewModal').addEventListener('click', e => { if (e.target === $('#previewModal')) closePreview(); });
+
+/* ---------- 仓库/密文配置弹窗 ---------- */
+$('#openCfgBtn').addEventListener('click', () => {
+  $('#cfgRepo').value = cfg.repo;
+  $('#cfgPrefix').value = cfg.prefix;
+  $('#cfgCipher').value = cfg.cipher;
+  $('#genToken').value = '';
+  $('#genPw').value = '';
+  $('#cfgModal').hidden = false;
+});
+$('#closeCfgBtn').addEventListener('click', () => { $('#cfgModal').hidden = true; });
+$('#cfgModal').addEventListener('click', e => { if (e.target === $('#cfgModal')) $('#cfgModal').hidden = true; });
+
+$('#genCipherBtn').addEventListener('click', async () => {
+  const tk = $('#genToken').value.trim();
+  const pw = $('#genPw').value;
+  if (!tk || !pw) return alert('请同时填写 GitHub Token 和新密码');
+  try {
+    const b64 = await encryptToken(tk, pw);
+    $('#cfgCipher').value = b64;
+    alert('已生成密文并填入上方「密文」框，点「保存配置」生效。');
+  } catch (e) {
+    alert('生成失败：' + e.message);
+  }
+});
+
+$('#saveCfgBtn').addEventListener('click', () => {
+  const repo = $('#cfgRepo').value.trim();
+  if (!repo || !repo.includes('/')) return alert('仓库格式应为 用户名/仓库名');
+  cfg = {
+    repo,
+    prefix: $('#cfgPrefix').value.trim().replace(/^\/+|\/+$/g, ''),
+    cipher: $('#cfgCipher').value.trim()
+  };
+  localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  TOKEN = null;
+  $('#pwfield').hidden = false;
+  $('#unlock').disabled = false;
+  $('#main').hidden = true;
+  $('#cfgModal').hidden = true;
+  renderCfgInfo();
+  log('✓ 配置已保存，请重新输入密码解锁', 'ok');
+});
+
+$('#resetCfgBtn').addEventListener('click', () => {
+  localStorage.removeItem(CFG_KEY);
+  cfg = { ...DEFAULT_CFG };
+  TOKEN = null;
+  $('#pwfield').hidden = false;
+  $('#unlock').disabled = false;
+  $('#main').hidden = true;
+  $('#cfgModal').hidden = true;
+  renderCfgInfo();
+  log('✓ 已恢复默认仓库配置', 'ok');
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!$('#previewModal').hidden) closePreview();
+    else if (!$('#cfgModal').hidden) $('#cfgModal').hidden = true;
+  }
+});
+
+renderCfgInfo();
+$('#pw').focus();
+</script>
+</body>
+</html>

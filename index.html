@@ -225,6 +225,17 @@ const SITE = {
       ]
     },
     {
+      caption: '网盘',
+      entries: [
+        {
+          caption: '个人网盘',
+          kind: 'outside',
+          summary: '小文件云盘 · 文件夹分类 · 拖拽/粘贴上传 · 在线预览',
+          target: 'drive/index.html'
+        }
+      ]
+    },
+    {
       caption: '关于',
       entries: [
         { caption: '我是谁', kind: 'note', paragraphs: [] },
@@ -270,8 +281,8 @@ const ui = {
   viewerFrame: node('#viewer-frame')
 };
 
-/* 默认收起「链接」栏（ci=3），其余保持展开 */
-const state = { pointer: 0, folded: new Set([3]), lines: [], windowOpen: false };
+/* 默认收起「链接」栏（ci=4），其余保持展开 */
+const state = { pointer: 0, folded: new Set([4]), lines: [], windowOpen: false };
 
 /* 把章节和条目摊平成当前可见的行 */
 function collectLines(){
