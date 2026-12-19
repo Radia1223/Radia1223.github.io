@@ -214,6 +214,17 @@ const SITE = {
       ]
     },
     {
+      caption: '学习',
+      entries: [
+        {
+          caption: '单词',
+          kind: 'outside',
+          summary: '单词听写 · 词形短语拓展 · 记忆曲线',
+          target: 'words/index.html'
+        }
+      ]
+    },
+    {
       caption: '关于',
       entries: [
         { caption: '我是谁', kind: 'note', paragraphs: [] },
@@ -259,8 +270,8 @@ const ui = {
   viewerFrame: node('#viewer-frame')
 };
 
-/* 默认收起「链接」栏（ci=2），其余保持展开 */
-const state = { pointer: 0, folded: new Set([2]), lines: [], windowOpen: false };
+/* 默认收起「链接」栏（ci=3），其余保持展开 */
+const state = { pointer: 0, folded: new Set([3]), lines: [], windowOpen: false };
 
 /* 把章节和条目摊平成当前可见的行 */
 function collectLines(){
