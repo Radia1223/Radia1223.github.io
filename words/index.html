@@ -748,7 +748,6 @@
       </div>
       <div class="top-links">
         <button class="top-link" id="openImportTopBtn">词库/Excel导入</button>
-        <button class="top-link" id="alphaTopBtn">α背景音</button>
         <button class="top-link" id="openSettingsBtn">设置</button>
         <button class="top-link" id="exportBackupBtn">导出备份</button>
       </div>
@@ -818,10 +817,23 @@
               <button class="btn btn-teal btn-sm" id="startWrongDictBtn">专练错词</button>
             </div>
           </div>
-          <div style="font-size:12px; color:var(--muted); display:flex; gap:14px; margin-bottom:8px;">
-            <span><span style="display:inline-block;width:10px;height:10px;background:#9aa2ad;border-radius:2px;margin-right:4px;"></span>未学习</span>
-            <span><span style="display:inline-block;width:10px;height:10px;background:var(--teal);border-radius:2px;margin-right:4px;"></span>学习中</span>
-            <span><span style="display:inline-block;width:10px;height:10px;background:var(--orange);border-radius:2px;margin-right:4px;"></span>已完成</span>
+          <div style="font-size:12px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+            <div style="display:flex; gap:14px;">
+              <span><span style="display:inline-block;width:10px;height:10px;background:#9aa2ad;border-radius:2px;margin-right:4px;"></span>未学习</span>
+              <span><span style="display:inline-block;width:10px;height:10px;background:var(--teal);border-radius:2px;margin-right:4px;"></span>学习中</span>
+              <span><span style="display:inline-block;width:10px;height:10px;background:var(--orange);border-radius:2px;margin-right:4px;"></span>已完成</span>
+            </div>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px;">每单元
+              <select id="unitSizeSelect" style="padding:2px 6px; font-size:12px; border:1px solid var(--border); border-radius:4px; background:#fff;">
+                <option value="5">5 词</option>
+                <option value="10">10 词</option>
+                <option value="15">15 词</option>
+                <option value="20">20 词</option>
+                <option value="25">25 词</option>
+                <option value="30">30 词</option>
+                <option value="50">50 词</option>
+              </select>
+            </label>
           </div>
           <div class="unit-grid" id="unitGrid"></div>
         </div>
@@ -1007,7 +1019,10 @@
       'use strict';
 
       const STORAGE_KEY = 'initwords_local_v2';
-      const UNIT_SIZE = 10;
+      function getUnitSize() {
+        const v = parseInt(state.settings?.unitSize, 10);
+        return (Number.isFinite(v) && v >= 3 && v <= 100) ? v : 10;
+      }
       const SRS_MIN = [5, 30, 720, 1440, 2880, 5760, 10080, 21600];
 
       const DEFAULT_DECKS = [
@@ -1048,7 +1063,7 @@
           countdownSec: 12,
           countdownEnabled: false,
           requireRetype: true,
-          alpha: false,
+          unitSize: 10,
           sfx: true
         }
       };
@@ -1059,7 +1074,6 @@
       let speechTimer = null;
       let speechSeq = 0;
       let audioCtx = null;
-      let alphaNodes = null;
       let studyCtx = null;
       let testTimer = null;
 
@@ -1202,27 +1216,6 @@
         g.gain.setValueAtTime(0.08, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         o.start(now); o.stop(now + 0.18);
-      }
-
-      function updateAlpha() {
-        const on = !!state.settings.alpha;
-        document.getElementById('alphaTopBtn').classList.toggle('active', on);
-        if (on && !alphaNodes) {
-          const ctx = ensureAudioCtx();
-          if (!ctx) return;
-          const merger = ctx.createChannelMerger(2);
-          const master = ctx.createGain();
-          master.gain.value = 0.025;
-          const l = ctx.createOscillator(); l.frequency.value = 200;
-          const r = ctx.createOscillator(); r.frequency.value = 210;
-          l.connect(merger, 0, 0); r.connect(merger, 0, 1);
-          merger.connect(master); master.connect(ctx.destination);
-          l.start(); r.start();
-          alphaNodes = { l, r };
-        } else if (!on && alphaNodes) {
-          try { alphaNodes.l.stop(); alphaNodes.r.stop(); } catch (e) {}
-          alphaNodes = null;
-        }
       }
 
       function findAudioUrl(text) {
@@ -1427,9 +1420,9 @@
           grid.innerHTML = '<div style="color:var(--muted); font-size:13px; grid-column:1/-1; padding:24px 0;">此词库为空，请前往「词库/单词本」导入 Excel 或 CSV 词库。</div>';
           return;
         }
-        const totalUnits = Math.ceil(deck.words.length / UNIT_SIZE);
+        const totalUnits = Math.ceil(deck.words.length / getUnitSize());
         for (let i = 0; i < totalUnits; i++) {
-          const slice = deck.words.slice(i * UNIT_SIZE, (i + 1) * UNIT_SIZE);
+          const slice = deck.words.slice(i * getUnitSize(), (i + 1) * getUnitSize());
           const doneKey = `${deck.id}_u${i}`;
           const learned = slice.filter(w => (state.progress[w.word.toLowerCase()] || {}).correct > 0).length;
           const btn = document.createElement('button');
@@ -1665,29 +1658,46 @@
           bar.style.width = `${(studyCtx.dictIdx / studyCtx.dictQueue.length) * 100}%`;
           studyCtx.dictChecked = false;
           studyCtx.dictRevealed = false;
+          studyCtx.dictSolved = false;
+
+          const getAcceptedForms = (wordObj) => {
+            const set = new Set();
+            const base = String(wordObj.word || '').trim().toLowerCase();
+            if (base) set.add(base);
+            if (wordObj.forms) {
+              const cleaned = String(wordObj.forms).replace(/\([^)]*\)|（[^）]*）/g, ' ');
+              cleaned.split(/[·,;，；\/|\n]+/).forEach(chunk => {
+                const tok = chunk.trim().toLowerCase();
+                if (/^[a-z][a-z'-]*$/.test(tok)) set.add(tok);
+              });
+            }
+            return set;
+          };
+          const acceptedForms = getAcceptedForms(w);
+          const hasExpand = !!(w.forms || w.phrases || w.example);
 
           body.innerHTML = `
             <div class="dict-top">
               <span class="dict-badge">听写强化</span>
-              <span style="font-size:15px;">${esc(w.meaning || '')}</span>
+              <span style="font-size:15px;">${esc(w.meaning || '（暂无释义，可前往词库点「在线补全」）')}</span>
             </div>
             <div class="dict-row">
               <button class="dict-headphone" id="dtPlayBtn" title="重播发音 (Ctrl+Space)">🎧</button>
               <div class="dict-input-wrap">
-                <input type="text" id="dictInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="输入听到的单词..." />
+                <input type="text" id="dictInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="输入听到的单词（或变形词）..." />
                 <span class="dict-status-icon" id="dtIcon"></span>
               </div>
-              <button class="btn btn-teal" id="dtNextBtn" style="padding:14px 20px;">下一个</button>
+              <button class="btn btn-teal" id="dtNextBtn" style="padding:14px 20px;">提交</button>
             </div>
             <div class="dict-diff" id="dtDiff"></div>
-            <div id="dtExpand">${(w.forms || w.phrases || w.example) ? buildExpandBox(w, true) : ''}</div>`;
-          foot.innerHTML = `<span>听写强化 ${studyCtx.dictIdx + 1} / ${studyCtx.dictQueue.length}</span><span>Enter 提交/看答案 · Ctrl+Space 重播 · Esc 跳过</span>`;
+            <div id="dtExpand" style="display:none;"></div>`;
+          foot.innerHTML = `<span>听写强化 ${studyCtx.dictIdx + 1} / ${studyCtx.dictQueue.length}</span><span>Enter 提交/下一词 · Ctrl+Space 重播 · Esc 跳过</span>`;
 
           const input = document.getElementById('dictInput');
           const icon = document.getElementById('dtIcon');
           const diffEl = document.getElementById('dtDiff');
           const expEl = document.getElementById('dtExpand');
-          bindExpandBox(expEl, w);
+          const nextBtn = document.getElementById('dtNextBtn');
 
           speak(w.word, state.settings.rate, 1);
           setTimeout(() => input.focus(), 40);
@@ -1701,7 +1711,22 @@
             return h;
           };
 
+          const goNext = () => {
+            if (!studyCtx || studyCtx.phase !== 'dictation') return;
+            stopSpeech();
+            studyCtx.dictIdx++;
+            renderStudyPhase();
+          };
+
+          const showExpandAfterCorrect = () => {
+            if (!hasExpand) return;
+            expEl.innerHTML = buildExpandBox(w, true);
+            expEl.style.display = 'block';
+            bindExpandBox(expEl, w);
+          };
+
           const checkInput = () => {
+            if (studyCtx.dictSolved) { goNext(); return; }
             const val = input.value.trim();
             if (!val) {
               // Blank Enter -> reveal answer
@@ -1715,17 +1740,24 @@
               input.focus();
               return;
             }
-            if (val.toLowerCase() === w.word.trim().toLowerCase()) {
+            const low = val.toLowerCase();
+            const isBase = low === w.word.trim().toLowerCase();
+            const isForm = !isBase && acceptedForms.has(low);
+            if (isBase || isForm) {
+              studyCtx.dictSolved = true;
               playSfx(true);
               icon.textContent = '✓'; icon.style.color = 'var(--teal)';
-              diffEl.innerHTML = '';
+              diffEl.innerHTML = isForm
+                ? `<span style="color:var(--teal); font-size:13px;">✓ 匹配变形词（原词：${esc(w.word)}）</span>`
+                : '';
               if (!studyCtx.dictRevealed) recordWord(w.word, true, studyCtx.isReview);
-              setTimeout(() => {
-                if (!studyCtx || studyCtx.phase !== 'dictation') return;
-                stopSpeech();
-                studyCtx.dictIdx++;
-                renderStudyPhase();
-              }, 380);
+              if (hasExpand) {
+                showExpandAfterCorrect();
+                nextBtn.textContent = '下一个';
+                input.focus();
+              } else {
+                setTimeout(goNext, 380);
+              }
             } else {
               studyCtx.dictRevealed = true;
               studyCtx.dictWrongFirst.add(w.word);
@@ -1739,7 +1771,7 @@
           };
 
           document.getElementById('dtPlayBtn').addEventListener('click', () => { speak(w.word, state.settings.rate, 1); input.focus(); });
-          document.getElementById('dtNextBtn').addEventListener('click', checkInput);
+          nextBtn.addEventListener('click', checkInput);
           input.addEventListener('keydown', e => {
             if (e.key === 'Enter') { e.preventDefault(); checkInput(); }
             if (e.key === 'Escape') { e.preventDefault(); stopSpeech(); studyCtx.dictIdx++; renderStudyPhase(); }
@@ -2085,7 +2117,7 @@
       document.getElementById('enrichDeckBtn').addEventListener('click', async () => {
         if (enriching) return;
         const deck = getDeck(state.selectedDeckId);
-        const targets = deck.words.filter(w => !w.word.includes(' ') && (!w.phonetic || !w.example || !w.audioUrl));
+        const targets = deck.words.filter(w => !w.word.includes(' ') && (!w.meaning || !w.phonetic || !w.example || !w.audioUrl));
         if (!targets.length) { toast('当前词库信息已很完整'); return; }
         enriching = true;
         const stEl = document.getElementById('enrichStatus');
@@ -2094,37 +2126,64 @@
         for (let i = 0; i < targets.length; i++) {
           const w = targets[i];
           stEl.textContent = `在线补全 ${i + 1} / ${targets.length}：${w.word}...`;
+          let updated = false;
+          let posHint = '';
+          let enDefFallback = '';
           try {
             const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w.word.toLowerCase()));
             if (res.ok) {
               const data = await res.json();
               const e = Array.isArray(data) ? data[0] : null;
               if (e) {
-                if (!w.phonetic && e.phonetic) w.phonetic = e.phonetic;
+                if (!w.phonetic && e.phonetic) { w.phonetic = e.phonetic; updated = true; }
                 if (Array.isArray(e.phonetics)) {
                   for (const p of e.phonetics) {
-                    if (!w.phonetic && p.text) w.phonetic = p.text;
-                    if (!w.audioUrl && p.audio && /^https:\/\//i.test(p.audio)) w.audioUrl = p.audio;
+                    if (!w.phonetic && p.text) { w.phonetic = p.text; updated = true; }
+                    if (!w.audioUrl && p.audio && /^https:\/\//i.test(p.audio)) { w.audioUrl = p.audio; updated = true; }
                   }
                 }
                 if (Array.isArray(e.meanings)) {
                   for (const m of e.meanings) {
+                    if (!posHint && m.partOfSpeech) posHint = m.partOfSpeech;
+                    if (!enDefFallback && Array.isArray(m.definitions) && m.definitions[0]?.definition) {
+                      enDefFallback = m.definitions[0].definition;
+                    }
                     if (!w.example && Array.isArray(m.definitions)) {
                       const ex = m.definitions.find(d => d.example);
-                      if (ex) w.example = ex.example;
+                      if (ex) { w.example = ex.example; updated = true; }
                     }
                     if (!w.phrases && Array.isArray(m.synonyms) && m.synonyms.length) {
                       w.phrases = '近义：' + m.synonyms.slice(0, 4).join(' · ');
+                      updated = true;
                     }
                   }
                 }
-                ok++;
               }
             }
           } catch (err) {}
-          await new Promise(r => setTimeout(r, 180));
+          if (!w.meaning) {
+            try {
+              const tr = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(w.word) + '&langpair=en|zh-CN');
+              if (tr.ok) {
+                const td = await tr.json();
+                const zh = String(td?.responseData?.translatedText || '').trim();
+                if (zh && zh.toLowerCase() !== w.word.toLowerCase() && /[\u4e00-\u9fff]/.test(zh)) {
+                  const posMap = { noun: 'n.', verb: 'v.', adjective: 'adj.', adverb: 'adv.', preposition: 'prep.', conjunction: 'conj.', pronoun: 'pron.' };
+                  const pfx = posMap[posHint] ? posMap[posHint] + ' ' : '';
+                  w.meaning = pfx + zh;
+                  updated = true;
+                }
+              }
+            } catch (err) {}
+            if (!w.meaning && enDefFallback) {
+              w.meaning = (posHint ? posHint + '. ' : '') + enDefFallback;
+              updated = true;
+            }
+          }
+          if (updated) ok++;
+          await new Promise(r => setTimeout(r, 200));
         }
-        saveState(); renderVocab();
+        saveState(); renderVocab(); renderUnits();
         enriching = false;
         stEl.textContent = `补全完成：成功更新 ${ok} / ${targets.length} 个单词（已缓存本地）。`;
         toast(`补全完成：${ok} 词`);
@@ -2346,21 +2405,27 @@
         cloudPull(true);
       }
 
+      const unitSizeSel = document.getElementById('unitSizeSelect');
+      if (unitSizeSel) {
+        unitSizeSel.value = String(getUnitSize());
+        unitSizeSel.addEventListener('change', () => {
+          state.settings.unitSize = parseInt(unitSizeSel.value, 10) || 10;
+          saveState();
+          renderUnits();
+          toast(`已设为每单元 ${state.settings.unitSize} 词`);
+        });
+      }
+
       // Top & Quick Buttons
       document.getElementById('openImportTopBtn').addEventListener('click', () => switchView('vocab'));
-      document.getElementById('alphaTopBtn').addEventListener('click', () => {
-        state.settings.alpha = !state.settings.alpha;
-        updateAlpha(); saveState();
-        toast(state.settings.alpha ? '已开启阿尔法背景音' : '已关闭阿尔法背景音');
-      });
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
         const voices = (('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang));
         openModal('系统设置', `
           <div class="setting-row"><span>发音语速 (${Number(state.settings.rate).toFixed(1)}x)</span><input type="range" id="sRate" min="0.5" max="2.0" step="0.1" value="${state.settings.rate}" /></div>
           <div class="setting-row"><span>自动朗读次数</span><input type="number" id="sRep" min="1" max="3" value="${state.settings.repeat}" style="width:64px;" /></div>
           <div class="setting-row"><span>语音选择</span><select id="sVoice" style="max-width:190px;"><option value="">系统默认英语</option>${voices.map(v => `<option value="${esc(v.voiceURI)}" ${state.settings.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>
+          <div class="setting-row"><span>每单元单词数</span><input type="number" id="sUnitSize" min="3" max="100" value="${getUnitSize()}" style="width:72px;" /></div>
           <div class="setting-row"><span>提示音效</span><input type="checkbox" id="sSfx" ${state.settings.sfx ? 'checked' : ''} /></div>
-          <div class="setting-row"><span>阿尔法背景音</span><input type="checkbox" id="sAlpha" ${state.settings.alpha ? 'checked' : ''} /></div>
         `, [
           { label: '取消' },
           { label: '保存', cls: 'btn-teal', onClick: () => {
@@ -2368,8 +2433,9 @@
             state.settings.repeat = Math.min(3, Math.max(1, Number(document.getElementById('sRep').value) || 1));
             state.settings.voiceURI = document.getElementById('sVoice').value;
             state.settings.sfx = document.getElementById('sSfx').checked;
-            state.settings.alpha = document.getElementById('sAlpha').checked;
-            updateAlpha(); saveState(); toast('设置已保存');
+            const us = parseInt(document.getElementById('sUnitSize').value, 10);
+            if (Number.isFinite(us) && us >= 3 && us <= 100) state.settings.unitSize = us;
+            saveState(); renderUnits(); toast('设置已保存');
           }}
         ]);
       });
@@ -2439,7 +2505,6 @@
       });
 
       // Init
-      updateAlpha();
       updateSidebar();
       renderUnits();
     })();
