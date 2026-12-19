@@ -109,11 +109,11 @@
     /* 5 Colored Feature Tiles (faithful to studyhome.jsp) */
     .feature-tiles {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
       margin-bottom: 18px;
     }
-    @media (max-width: 780px) {
+    @media (max-width: 920px) {
       .feature-tiles { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 520px) {
@@ -737,6 +737,41 @@
 
     .view { display: none; }
     .view.active { display: block; }
+
+    /* TypeWords-inspired enhancements */
+    .mode-pills { display:inline-flex; gap:4px; background:#f1f3f5; padding:3px; border-radius:8px; }
+    .mode-pill { border:0; background:transparent; padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer; color:var(--muted); font-weight:600; }
+    .mode-pill.active { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .live-letters {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      letter-spacing: 2px;
+      min-height: 36px;
+      margin: 6px 0 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1px;
+      user-select: none;
+    }
+    .ll-ok { color: var(--teal); font-weight: 700; }
+    .ll-err { color: var(--red); font-weight: 700; text-decoration: underline; }
+    .ll-ghost { color: #c4cad4; }
+    .ll-cur { border-bottom: 2px solid var(--orange); }
+    @keyframes twShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+    .shake { animation: twShake .22s ease; }
+    .requeue-badge { background:#fff1f2; color:var(--red); border:1px solid #fecdd3; font-size:11px; padding:2px 7px; border-radius:999px; font-weight:600; }
+    .mini-op { border:1px solid var(--border); background:#fff; border-radius:6px; padding:3px 8px; font-size:12px; cursor:pointer; color:var(--muted); }
+    .mini-op:hover { border-color:var(--orange); color:var(--ink); }
+    .mini-op.fav-on { color:#d97706; border-color:#fcd34d; background:#fffbeb; }
+    .art-list { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .art-chip { border:1px solid var(--border); background:var(--surface-soft); padding:6px 12px; border-radius:8px; cursor:pointer; font-size:12.5px; display:flex; align-items:center; gap:6px; }
+    .art-chip.active { border-color:#6366f1; background:#eef2ff; color:#3730a3; font-weight:600; }
+    .art-stage { background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:16px; }
+    .art-live { font-family:var(--font-mono); font-size:20px; line-height:1.7; letter-spacing:.5px; margin:8px 0 12px; word-break:break-word; }
+    .art-zh { font-size:14px; color:var(--muted); margin-bottom:12px; line-height:1.6; }
+    .art-input { width:100%; font-family:var(--font-mono); font-size:17px; padding:11px 14px; border:2px solid var(--border); border-radius:8px; outline:none; background:#fff; }
+    .art-input:focus { border-color:#6366f1; }
   </style>
 </head>
 <body>
@@ -747,6 +782,8 @@
         <span>单词突击 · 单机拓展版</span>
       </div>
       <div class="top-links">
+        <button class="top-link" id="accentTopBtn" title="切换美音/英音">🇺🇸 美音</button>
+        <button class="top-link" id="keySoundTopBtn" title="开关机械键盘打字音效">⌨ 音效开</button>
         <button class="top-link" id="openImportTopBtn">词库/Excel导入</button>
         <button class="top-link" id="openSettingsBtn">设置</button>
         <button class="top-link" id="exportBackupBtn">导出备份</button>
@@ -777,6 +814,10 @@
         <div class="tile-icon" style="background:var(--purple);">📚</div>
         <div><div class="tile-title">词库/单词本</div><div class="tile-sub">Excel/URL导入</div></div>
       </div>
+      <div class="tile" data-view="articles">
+        <div class="tile-icon" style="background:#6366f1;">📖</div>
+        <div><div class="tile-title">背文章</div><div class="tile-sub">逐句跟打/默写</div></div>
+      </div>
     </section>
 
     <div class="layout">
@@ -799,6 +840,8 @@
         <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; color:var(--muted);">
           <div>待复习：<strong id="sideDueCount" style="color:var(--teal);">0</strong> 词</div>
           <div style="margin-top:3px;">错词本：<strong id="sideWrongCount" style="color:var(--red);">0</strong> 词</div>
+          <div style="margin-top:3px;">收藏本：<strong id="sideFavCount" style="color:#d97706;">0</strong> 词</div>
+          <div style="margin-top:3px;">已掌握：<strong id="sideMasteredCount" style="color:#6366f1;">0</strong> 词</div>
         </div>
       </aside>
 
@@ -815,6 +858,7 @@
               <button class="btn btn-orange btn-sm" id="startAllDictBtn">直接听打</button>
               <button class="btn btn-sm" id="startPhraseDictBtn">短语搭配听打</button>
               <button class="btn btn-teal btn-sm" id="startWrongDictBtn">专练错词</button>
+              <button class="btn btn-sm" id="startFavDictBtn" style="color:#b45309; border-color:#fcd34d; background:#fffbeb;">★ 练收藏本</button>
             </div>
           </div>
           <div style="font-size:12px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
@@ -984,6 +1028,34 @@
             </table>
           </div>
         </div>
+
+        <!-- 6. 背文章 (Article Sentence Typing & Dictation) -->
+        <div class="panel view" id="view-articles">
+          <div class="panel-header">
+            <div>
+              <h2>背文章 · 逐句跟打 / 默写</h2>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">逐句朗读 + 逐字母实时反馈 + 中英对照，支持自由导入课文或作文范文</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm" id="toggleAddArtBtn">+ 导入/新建文章</button>
+            </div>
+          </div>
+
+          <div id="addArtPanel" style="display:none; background:var(--surface-soft); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
+            <div style="font-size:13px; font-weight:600; margin-bottom:8px;">新建文章</div>
+            <input type="text" id="newArtTitle" style="width:100%; margin-bottom:8px;" placeholder="文章标题（例如：New Concept 2 - Lesson 1）" />
+            <textarea id="newArtEn" rows="4" style="width:100%; margin-bottom:8px;" placeholder="粘贴英文正文（按句号/问号/感叹号或换行自动分句）"></textarea>
+            <textarea id="newArtZh" rows="3" style="width:100%; margin-bottom:8px;" placeholder="可选：对应的中文译文（每行一句；留空也可在保存后点「自动补全译文」）"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="btn btn-sm" id="cancelAddArtBtn">取消</button>
+              <button class="btn btn-teal btn-sm" id="saveNewArtBtn">保存文章</button>
+            </div>
+          </div>
+
+          <div class="art-list" id="articleList"></div>
+
+          <div class="art-stage" id="articleStage"></div>
+        </div>
       </section>
     </div>
   </main>
@@ -1049,21 +1121,51 @@
         }
       ];
 
+      const DEFAULT_ARTICLES = [
+        {
+          id: 'art-habits',
+          title: 'The Power of Tiny Habits',
+          sentences: [
+            { en: 'Success is the product of daily habits, not once-in-a-lifetime transformations.', zh: '成功是日常习惯的产物，而不是一生一次的巨变。' },
+            { en: 'If you get one percent better each day for one year, you will end up thirty-seven times better.', zh: '如果你一年中每天进步百分之一，最终你会进步三十七倍。' },
+            { en: 'Habits are the compound interest of self-improvement.', zh: '习惯是自我提升的复利。' },
+            { en: 'What matters most is whether your current trajectory puts you on the path toward success.', zh: '最重要的是你当下的轨迹是否正通往成功。' }
+          ]
+        },
+        {
+          id: 'art-curiosity',
+          title: 'Stay Hungry, Stay Foolish',
+          sentences: [
+            { en: 'You cannot connect the dots looking forward; you can only connect them looking backwards.', zh: '你无法预见未来的点滴联系，只能在回顾过去时把它们串联起来。' },
+            { en: 'So you have to trust that the dots will somehow connect in your future.', zh: '所以你必须相信，这些点滴终将在未来以某种方式连接起来。' },
+            { en: 'Your time is limited, so do not waste it living someone else’s life.', zh: '你的时间有限，不要浪费在重复别人的生活上。' },
+            { en: 'Have the courage to follow your heart and intuition.', zh: '要有勇气追随你的内心与直觉。' }
+          ]
+        }
+      ];
+
       const DEFAULT_STATE = {
         decks: DEFAULT_DECKS,
         selectedDeckId: 'deck-core',
         progress: {}, // wordLower -> { stage, correct, wrong, nextReview, lastSeen }
         unitDone: {}, // `${deckId}_u${idx}` -> true
         dailyLog: {}, // YYYY-MM-DD -> { learn, review }
+        mastered: {}, // wordLower -> true
+        favorites: {}, // wordLower -> true
+        articles: DEFAULT_ARTICLES,
         coins: 0,
         settings: {
           voiceURI: '',
+          accent: 'us',
           rate: 1.0,
           repeat: 2,
           countdownSec: 12,
           countdownEnabled: false,
           requireRetype: true,
           unitSize: 10,
+          dictMode: 'dictation',
+          requeueWrong: true,
+          keySound: true,
           sfx: true
         }
       };
@@ -1101,6 +1203,9 @@
           return {
             ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
             ...p,
+            mastered: p.mastered || {},
+            favorites: p.favorites || {},
+            articles: (Array.isArray(p.articles) && p.articles.length) ? p.articles : JSON.parse(JSON.stringify(DEFAULT_ARTICLES)),
             settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) }
           };
         } catch (e) {
@@ -1218,6 +1323,42 @@
         o.start(now); o.stop(now + 0.18);
       }
 
+      function playKeyClick(isErr) {
+        if (!state.settings.keySound) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (isErr) {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(165, now);
+          o.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+          g.gain.setValueAtTime(0.06, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.095);
+          return;
+        }
+        const bufSize = Math.floor(ctx.sampleRate * 0.018);
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.22));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 2400 + Math.random() * 400;
+        filter.Q.value = 1.4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+        noise.connect(filter); filter.connect(g); g.connect(ctx.destination);
+        noise.start(now);
+      }
+
       function findAudioUrl(text) {
         const k = String(text || '').trim().toLowerCase();
         for (const d of state.decks) {
@@ -1255,11 +1396,16 @@
           if (mySeq !== speechSeq || n >= count) return;
           n++;
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'en-US';
+          const wantUk = state.settings.accent === 'uk';
+          u.lang = wantUk ? 'en-GB' : 'en-US';
           u.rate = rate;
+          const allVoices = window.speechSynthesis.getVoices() || [];
           if (state.settings.voiceURI) {
-            const found = (window.speechSynthesis.getVoices() || []).find(v => v.voiceURI === state.settings.voiceURI);
+            const found = allVoices.find(v => v.voiceURI === state.settings.voiceURI);
             if (found) { u.voice = found; u.lang = found.lang; }
+          } else {
+            const pref = allVoices.find(v => new RegExp(wantUk ? '^en[-_]GB' : '^en[-_]US', 'i').test(v.lang));
+            if (pref) { u.voice = pref; u.lang = pref.lang; }
           }
           u.onend = () => {
             if (mySeq !== speechSeq) return;
@@ -1384,6 +1530,26 @@
         if (name === 'curve') renderCurve();
         if (name === 'report') renderReport();
         if (name === 'vocab') renderVocab();
+        if (name === 'articles') renderArticlesView();
+      }
+
+      function isMastered(word) { return !!state.mastered[String(word || '').trim().toLowerCase()]; }
+      function isFav(word) { return !!state.favorites[String(word || '').trim().toLowerCase()]; }
+      function toggleMastered(word) {
+        const k = String(word || '').trim().toLowerCase();
+        if (!k) return false;
+        if (state.mastered[k]) delete state.mastered[k];
+        else state.mastered[k] = true;
+        saveState(); updateSidebar();
+        return !!state.mastered[k];
+      }
+      function toggleFav(word) {
+        const k = String(word || '').trim().toLowerCase();
+        if (!k) return false;
+        if (state.favorites[k]) delete state.favorites[k];
+        else state.favorites[k] = true;
+        saveState(); updateSidebar();
+        return !!state.favorites[k];
       }
       document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => switchView(t.dataset.view)));
 
@@ -1404,10 +1570,14 @@
           wrap.appendChild(div);
         });
         const now = Date.now();
-        const due = allWords().filter(w => { const s = state.progress[w.word.toLowerCase()]; return s && s.nextReview > 0 && s.nextReview <= now; }).length;
-        const wrong = allWords().filter(w => { const s = state.progress[w.word.toLowerCase()]; return s && s.wrong > 0; }).length;
+        const due = allWords().filter(w => { if (isMastered(w.word)) return false; const s = state.progress[w.word.toLowerCase()]; return s && s.nextReview > 0 && s.nextReview <= now; }).length;
+        const wrong = allWords().filter(w => { if (isMastered(w.word)) return false; const s = state.progress[w.word.toLowerCase()]; return s && s.wrong > 0; }).length;
+        const fav = allWords().filter(w => isFav(w.word)).length;
+        const mast = Object.keys(state.mastered || {}).length;
         document.getElementById('sideDueCount').textContent = due;
         document.getElementById('sideWrongCount').textContent = wrong;
+        const fc = document.getElementById('sideFavCount'); if (fc) fc.textContent = fav;
+        const mc = document.getElementById('sideMasteredCount'); if (mc) mc.textContent = mast;
       }
 
       function renderUnits() {
@@ -1509,15 +1679,24 @@
       document.getElementById('studyCloseBtn').addEventListener('click', closeStudy);
 
       function openUnitFlow(title, words, doneKey, isReview) {
-        if (!words || !words.length) { toast('没有可学习的单词'); return; }
+        const activeWords = (words || []).filter(w => !isMastered(w.word));
+        if (!activeWords.length) {
+          toast((words && words.length) ? '本组单词已全部标记为「已掌握」' : '没有可学习的单词');
+          return;
+        }
         studyCtx = {
-          title, words: words.slice(), doneKey, isReview,
+          title, words: activeWords.slice(), doneKey, isReview,
           phase: 'intro',
           idx: 0,
           dictQueue: [],
           dictIdx: 0,
           recallForgot: 0,
           dictWrongFirst: new Set(),
+          requeuedWords: new Set(),
+          dictStartTime: 0,
+          dictKeystrokes: 0,
+          dictWrongKeys: 0,
+          dictCharsDone: 0,
           revealed: false,
           activeTab: 'meaning',
           dictChecked: false
@@ -1571,10 +1750,16 @@
             }
           }
           body.innerHTML = `
-            <div class="word-head-row">
-              <span class="word-orange">${esc(w.word)}</span>
-              <span class="word-phonetic">${esc(w.phonetic || '')}</span>
-              <button class="btn btn-sm" id="rcPlayBtn">🔊</button>
+            <div class="word-head-row" style="justify-content:space-between; flex-wrap:wrap;">
+              <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+                <span class="word-orange">${esc(w.word)}</span>
+                <span class="word-phonetic">${esc(w.phonetic || '')}</span>
+                <button class="btn btn-sm" id="rcPlayBtn">🔊</button>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="mini-op ${isFav(w.word) ? 'fav-on' : ''}" id="rcFavBtn">${isFav(w.word) ? '★ 已收藏' : '☆ 收藏'}</button>
+                <button class="mini-op" id="rcMasterBtn" title="标记已掌握并以后自动跳过">✓ 太简单</button>
+              </div>
             </div>
             <div class="recall-box" id="rcBox">
               ${inner}
@@ -1593,6 +1778,20 @@
           foot.innerHTML = `<span>看词辨义 ${studyCtx.idx + 1} / ${studyCtx.words.length}</span><span>点击卡片查看释义 / 拓展 / 例句</span>`;
 
           document.getElementById('rcPlayBtn').addEventListener('click', () => speak(w.word, state.settings.rate, 1));
+          document.getElementById('rcFavBtn').addEventListener('click', () => {
+            const on = toggleFav(w.word);
+            toast(on ? `已收藏 ${w.word}` : `已取消收藏 ${w.word}`);
+            renderStudyPhase();
+          });
+          document.getElementById('rcMasterBtn').addEventListener('click', () => {
+            toggleMastered(w.word);
+            stopSpeech();
+            toast(`已标记「${w.word}」为已掌握，后续自动跳过`);
+            studyCtx.words.splice(studyCtx.idx, 1);
+            studyCtx.revealed = false;
+            studyCtx.activeTab = 'meaning';
+            renderStudyPhase();
+          });
           document.getElementById('rcReplayBtn').addEventListener('click', () => speak(w.word, state.settings.rate, 1));
           document.getElementById('rcBox').addEventListener('click', e => {
             if (e.target.closest('.recall-tabs') || e.target.closest('#rcPlayEx') || e.target.closest('[data-sp]') || e.target.closest('[data-ap]')) return;
@@ -1655,11 +1854,13 @@
         if (studyCtx.phase === 'dictation') {
           const w = studyCtx.dictQueue[studyCtx.dictIdx];
           if (!w) { stopSpeech(); studyCtx.phase = 'summary'; renderStudyPhase(); return; }
+          if (!studyCtx.dictStartTime) studyCtx.dictStartTime = Date.now();
           bar.style.width = `${(studyCtx.dictIdx / studyCtx.dictQueue.length) * 100}%`;
           studyCtx.dictChecked = false;
           studyCtx.dictRevealed = false;
           studyCtx.dictSolved = false;
 
+          const mode = state.settings.dictMode || 'dictation';
           const getAcceptedForms = (wordObj) => {
             const set = new Set();
             const base = String(wordObj.word || '').trim().toLowerCase();
@@ -1674,33 +1875,108 @@
             return set;
           };
           const acceptedForms = getAcceptedForms(w);
+          const acceptedList = Array.from(acceptedForms);
           const hasExpand = !!(w.forms || w.phrases || w.example);
+          const modeLabel = mode === 'follow' ? '跟写模式' : (mode === 'blind' ? '默写模式' : '听写强化');
 
           body.innerHTML = `
-            <div class="dict-top">
-              <span class="dict-badge">听写强化</span>
-              <span style="font-size:15px;">${esc(w.meaning || '（暂无释义，可前往词库点「在线补全」）')}</span>
+            <div class="dict-top" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="dict-badge">${modeLabel}</span>
+                ${w._requeue ? '<span class="requeue-badge">错词回炉</span>' : ''}
+                <div class="mode-pills">
+                  <button class="mode-pill ${mode === 'follow' ? 'active' : ''}" data-dmode="follow">跟写</button>
+                  <button class="mode-pill ${mode === 'dictation' ? 'active' : ''}" data-dmode="dictation">听写</button>
+                  <button class="mode-pill ${mode === 'blind' ? 'active' : ''}" data-dmode="blind">默写</button>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="mini-op ${isFav(w.word) ? 'fav-on' : ''}" id="dtFavBtn">${isFav(w.word) ? '★ 已收藏' : '☆ 收藏'}</button>
+                <button class="mini-op" id="dtMasterBtn" title="太简单，以后跳过">✓ 已掌握</button>
+              </div>
             </div>
+            <div style="font-size:15px; margin:8px 0 6px; color:var(--ink);">
+              ${esc(w.meaning || '（暂无释义，可前往词库点「在线补全」）')}
+              ${mode === 'follow' && w.phonetic ? `<span style="font-family:var(--font-mono); font-size:13px; color:var(--muted); margin-left:8px;">${esc(w.phonetic)}</span>` : ''}
+            </div>
+            <div class="live-letters" id="dtLiveLetters"></div>
             <div class="dict-row">
               <button class="dict-headphone" id="dtPlayBtn" title="重播发音 (Ctrl+Space)">🎧</button>
               <div class="dict-input-wrap">
-                <input type="text" id="dictInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="输入听到的单词（或变形词）..." />
+                <input type="text" id="dictInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${mode === 'follow' ? '照着上方单词敲击...' : '输入听到的单词（或变形词）...'}" />
                 <span class="dict-status-icon" id="dtIcon"></span>
               </div>
               <button class="btn btn-teal" id="dtNextBtn" style="padding:14px 20px;">提交</button>
             </div>
             <div class="dict-diff" id="dtDiff"></div>
             <div id="dtExpand" style="display:none;"></div>`;
-          foot.innerHTML = `<span>听写强化 ${studyCtx.dictIdx + 1} / ${studyCtx.dictQueue.length}</span><span>Enter 提交/下一词 · Ctrl+Space 重播 · Esc 跳过</span>`;
+          foot.innerHTML = `<span>${modeLabel} ${studyCtx.dictIdx + 1} / ${studyCtx.dictQueue.length}</span><span>Enter 提交/下一词 · Ctrl+Space 重播 · Esc 跳过</span>`;
 
           const input = document.getElementById('dictInput');
           const icon = document.getElementById('dtIcon');
           const diffEl = document.getElementById('dtDiff');
           const expEl = document.getElementById('dtExpand');
+          const liveEl = document.getElementById('dtLiveLetters');
           const nextBtn = document.getElementById('dtNextBtn');
 
-          speak(w.word, state.settings.rate, 1);
+          body.querySelectorAll('[data-dmode]').forEach(b => b.addEventListener('click', () => {
+            state.settings.dictMode = b.dataset.dmode;
+            saveState();
+            stopSpeech();
+            renderStudyPhase();
+          }));
+          document.getElementById('dtFavBtn').addEventListener('click', () => {
+            const on = toggleFav(w.word);
+            toast(on ? `已收藏 ${w.word}` : `已取消收藏 ${w.word}`);
+            renderStudyPhase();
+          });
+          document.getElementById('dtMasterBtn').addEventListener('click', () => {
+            toggleMastered(w.word);
+            stopSpeech();
+            toast(`已标记「${w.word}」为已掌握`);
+            studyCtx.dictIdx++;
+            renderStudyPhase();
+          });
+
+          if (mode !== 'blind') speak(w.word, state.settings.rate, 1);
           setTimeout(() => input.focus(), 40);
+
+          const renderLiveLetters = (typedRaw) => {
+            const typed = String(typedRaw || '');
+            const low = typed.toLowerCase();
+            if (mode === 'follow') {
+              const target = w.word.trim();
+              let h = '';
+              for (let i = 0; i < Math.max(target.length, typed.length); i++) {
+                const tc = target[i] || '';
+                const ic = typed[i];
+                if (ic === undefined) {
+                  h += `<span class="ll-ghost ${i === typed.length ? 'll-cur' : ''}">${esc(tc)}</span>`;
+                } else if (tc && ic.toLowerCase() === tc.toLowerCase()) {
+                  h += `<span class="ll-ok">${esc(tc)}</span>`;
+                } else {
+                  h += `<span class="ll-err">${esc(ic)}</span>`;
+                }
+              }
+              liveEl.innerHTML = h;
+              return;
+            }
+            if (!typed) {
+              liveEl.innerHTML = '<span class="ll-ghost" style="font-size:13px; letter-spacing:0;">开始打字即时反馈字母对错...</span>';
+              return;
+            }
+            const bestMatch = acceptedList.find(f => f.startsWith(low)) || w.word.trim().toLowerCase();
+            let h = '';
+            for (let i = 0; i < typed.length; i++) {
+              const ok = bestMatch[i] && typed[i].toLowerCase() === bestMatch[i];
+              h += `<span class="${ok ? 'll-ok' : 'll-err'}">${esc(typed[i])}</span>`;
+            }
+            if (acceptedForms.has(low)) {
+              h += '<span style="font-size:12px; color:var(--teal); margin-left:8px; letter-spacing:0;">✓ 匹配，按 Enter 提交</span>';
+            }
+            liveEl.innerHTML = h;
+          };
+          renderLiveLetters('');
 
           const renderDiff = (typed, target) => {
             let h = '';
@@ -1725,13 +2001,49 @@
             bindExpandBox(expEl, w);
           };
 
+          const enqueueWrongIfNeeded = () => {
+            if (!state.settings.requeueWrong || w._requeue) return;
+            const k = w.word.toLowerCase();
+            if (!studyCtx.requeuedWords.has(k)) {
+              studyCtx.requeuedWords.add(k);
+              studyCtx.dictQueue.push({ ...w, _requeue: true });
+            }
+          };
+
+          let prevLen = 0;
+          input.addEventListener('input', () => {
+            if (studyCtx.dictSolved) return;
+            const val = input.value;
+            renderLiveLetters(val);
+            if (val.length > prevLen) {
+              studyCtx.dictKeystrokes++;
+              const low = val.trim().toLowerCase();
+              const prefixOk = mode === 'follow'
+                ? w.word.trim().toLowerCase().startsWith(low)
+                : acceptedList.some(f => f.startsWith(low));
+              if (!prefixOk) {
+                studyCtx.dictWrongKeys++;
+                playKeyClick(true);
+                liveEl.classList.remove('shake');
+                void liveEl.offsetWidth;
+                liveEl.classList.add('shake');
+              } else {
+                playKeyClick(false);
+              }
+              if (mode === 'follow' && low === w.word.trim().toLowerCase()) {
+                checkInput();
+              }
+            }
+            prevLen = val.length;
+          });
+
           const checkInput = () => {
             if (studyCtx.dictSolved) { goNext(); return; }
             const val = input.value.trim();
             if (!val) {
-              // Blank Enter -> reveal answer
               studyCtx.dictRevealed = true;
               studyCtx.dictWrongFirst.add(w.word);
+              enqueueWrongIfNeeded();
               recordWord(w.word, false, studyCtx.isReview);
               playSfx(false);
               icon.textContent = '✕'; icon.style.color = 'var(--red)';
@@ -1745,22 +2057,28 @@
             const isForm = !isBase && acceptedForms.has(low);
             if (isBase || isForm) {
               studyCtx.dictSolved = true;
+              studyCtx.dictCharsDone += val.length;
               playSfx(true);
               icon.textContent = '✓'; icon.style.color = 'var(--teal)';
               diffEl.innerHTML = isForm
                 ? `<span style="color:var(--teal); font-size:13px;">✓ 匹配变形词（原词：${esc(w.word)}）</span>`
                 : '';
               if (!studyCtx.dictRevealed) recordWord(w.word, true, studyCtx.isReview);
-              if (hasExpand) {
+              if (hasExpand && mode !== 'follow') {
                 showExpandAfterCorrect();
                 nextBtn.textContent = '下一个';
                 input.focus();
+              } else if (hasExpand && mode === 'follow') {
+                showExpandAfterCorrect();
+                nextBtn.textContent = '下一个';
+                setTimeout(goNext, 750);
               } else {
                 setTimeout(goNext, 380);
               }
             } else {
               studyCtx.dictRevealed = true;
               studyCtx.dictWrongFirst.add(w.word);
+              enqueueWrongIfNeeded();
               recordWord(w.word, false, studyCtx.isReview);
               playSfx(false);
               icon.textContent = '✕'; icon.style.color = 'var(--red)';
@@ -1795,6 +2113,14 @@
                   <div>· 本单元词数：<strong>${studyCtx.words.length}</strong></div>
                   <div>· 识记不记得：<strong>${studyCtx.recallForgot}</strong></div>
                   <div>· 拼写错误词：<strong style="color:var(--red);">${wrongCnt}</strong></div>
+                  ${(() => {
+                    if (!studyCtx.dictStartTime || !studyCtx.dictKeystrokes) return '';
+                    const sec = Math.max(1, Math.round((Date.now() - studyCtx.dictStartTime) / 1000));
+                    const acc = Math.max(0, Math.round(((studyCtx.dictKeystrokes - studyCtx.dictWrongKeys) / studyCtx.dictKeystrokes) * 100));
+                    const wpm = Math.round((studyCtx.dictCharsDone / 5) / (sec / 60));
+                    const timeStr = sec >= 60 ? `${Math.floor(sec/60)}分${sec%60}秒` : `${sec}秒`;
+                    return `<div>· 打字耗时 / 正确率 / 速度：<strong>${timeStr}</strong> · <strong style="color:var(--teal);">${acc}%</strong> · <strong>${wpm} WPM</strong></div>`;
+                  })()}
                 </div>
               </div>
               <div style="text-align:center;">
@@ -2065,18 +2391,25 @@
         list.forEach(w => {
           const st = state.progress[w.word.toLowerCase()];
           const hasExp = w.forms || w.phrases || w.example;
-          const status = (st && st.wrong > 0 && st.stage === 0) ? '<span class="badge badge-err">错</span>' : (st && st.stage >= 2 ? '<span class="badge badge-ok">熟</span>' : '');
+          const mast = isMastered(w.word);
+          const fav = isFav(w.word);
+          const status = mast ? '<span class="badge" style="background:#eef2ff;color:#4338ca;">已掌握</span>' : ((st && st.wrong > 0 && st.stage === 0) ? '<span class="badge badge-err">错</span>' : (st && st.stage >= 2 ? '<span class="badge badge-ok">熟</span>' : ''));
           const tr = document.createElement('tr');
+          if (mast) tr.style.opacity = '0.62';
           tr.innerHTML = `
-            <td style="font-family:var(--font-mono);font-weight:600;">${esc(w.word)}</td>
+            <td style="font-family:var(--font-mono);font-weight:600;">${fav ? '<span style="color:#d97706;">★</span> ' : ''}${esc(w.word)}</td>
             <td style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">${esc(w.phonetic || '')}</td>
             <td>${esc(w.meaning || '')}</td>
             <td>${status}${hasExp ? ' <span class="badge badge-exp">拓</span>' : ''}${w.audioUrl ? ' <span class="badge badge-ok">音</span>' : ''}</td>
             <td style="white-space:nowrap;">
+              <button class="btn btn-sm" data-vfav="${esc(w.word)}" title="收藏/取消">${fav ? '★' : '☆'}</button>
+              <button class="btn btn-sm" data-vmast="${esc(w.word)}" title="标记已掌握/恢复">${mast ? '复' : '熟'}</button>
               <button class="btn btn-sm" data-edit="${w.id}">改</button>
               <button class="btn btn-danger btn-sm" data-del="${w.id}">删</button>
             </td>`;
           tr.querySelector('[data-edit]').addEventListener('click', () => openWordEditor(deck, w));
+          tr.querySelector('[data-vfav]').addEventListener('click', () => { toggleFav(w.word); renderVocab(); });
+          tr.querySelector('[data-vmast]').addEventListener('click', () => { toggleMastered(w.word); renderVocab(); renderUnits(); });
           tr.querySelector('[data-del]').addEventListener('click', () => {
             deck.words = deck.words.filter(x => x.id !== w.id);
             saveState(); updateSidebar(); renderVocab();
@@ -2414,6 +2747,9 @@
             progress: state.progress,
             unitDone: state.unitDone,
             dailyLog: state.dailyLog,
+            mastered: state.mastered,
+            favorites: state.favorites,
+            articles: state.articles,
             coins: state.coins
           };
           const jsonText = JSON.stringify(payload);
@@ -2476,6 +2812,9 @@
             if (data.progress) state.progress = data.progress;
             if (data.unitDone) state.unitDone = data.unitDone;
             if (data.dailyLog) state.dailyLog = data.dailyLog;
+            if (data.mastered) state.mastered = data.mastered;
+            if (data.favorites) state.favorites = data.favorites;
+            if (Array.isArray(data.articles) && data.articles.length) state.articles = data.articles;
             if (typeof data.coins === 'number') state.coins = data.coins;
             saveState(); updateSidebar(); renderUnits(); renderVocab();
             const dt = data.updatedAt ? new Date(data.updatedAt).toLocaleString() : '刚刚';
@@ -2513,6 +2852,263 @@
         });
       }
 
+      function updateTopToggles() {
+        const ab = document.getElementById('accentTopBtn');
+        if (ab) ab.textContent = state.settings.accent === 'uk' ? '🇬🇧 英音' : '🇺🇸 美音';
+        const kb = document.getElementById('keySoundTopBtn');
+        if (kb) kb.textContent = state.settings.keySound !== false ? '⌨ 音效开' : '⌨ 音效关';
+      }
+      updateTopToggles();
+      document.getElementById('accentTopBtn')?.addEventListener('click', () => {
+        state.settings.accent = state.settings.accent === 'uk' ? 'us' : 'uk';
+        updateTopToggles(); saveState();
+        toast(state.settings.accent === 'uk' ? '已切换为英音 (UK)' : '已切换为美音 (US)');
+      });
+      document.getElementById('keySoundTopBtn')?.addEventListener('click', () => {
+        state.settings.keySound = !(state.settings.keySound !== false);
+        updateTopToggles(); saveState();
+        if (state.settings.keySound) playKeyClick(false);
+        toast(state.settings.keySound ? '已开启键盘敲击音效' : '已关闭键盘敲击音效');
+      });
+
+      document.getElementById('startFavDictBtn')?.addEventListener('click', () => {
+        const favs = allWords().filter(w => isFav(w.word));
+        if (!favs.length) { toast('收藏本还是空的，在学习时点「☆ 收藏」即可加入'); return; }
+        openUnitFlow('★ 收藏本听打', favs, null, false);
+        studyCtx.phase = 'dictation';
+        studyCtx.dictQueue = shuffle(favs);
+        renderStudyPhase();
+      });
+
+      // ========================
+      // ARTICLE PRACTICE MODULE (背文章)
+      // ========================
+      let curArtId = (state.articles[0] || {}).id || '';
+      let artState = { idx: 0, mode: 'follow', hintShown: false, startTime: 0, keys: 0, wrongKeys: 0, chars: 0, done: false };
+
+      function normSentence(s) {
+        return String(s || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+      }
+
+      function renderArticlesView() {
+        if (!state.articles.some(a => a.id === curArtId) && state.articles.length) {
+          curArtId = state.articles[0].id;
+          artState = { idx: 0, mode: artState.mode, hintShown: false, startTime: 0, keys: 0, wrongKeys: 0, chars: 0, done: false };
+        }
+        const listEl = document.getElementById('articleList');
+        listEl.innerHTML = '';
+        state.articles.forEach(a => {
+          const chip = document.createElement('div');
+          chip.className = 'art-chip' + (a.id === curArtId ? ' active' : '');
+          chip.innerHTML = `<span>${esc(a.title)}</span><small style="color:var(--muted);">(${a.sentences.length}句)</small>`;
+          chip.addEventListener('click', () => {
+            curArtId = a.id;
+            artState = { idx: 0, mode: artState.mode, hintShown: false, startTime: 0, keys: 0, wrongKeys: 0, chars: 0, done: false };
+            stopSpeech();
+            renderArticlesView();
+          });
+          listEl.appendChild(chip);
+        });
+        renderArticleStage();
+      }
+
+      function renderArticleStage() {
+        const stage = document.getElementById('articleStage');
+        const art = state.articles.find(a => a.id === curArtId);
+        if (!art || !art.sentences.length) {
+          stage.innerHTML = '<div style="color:var(--muted); font-size:13px; text-align:center; padding:24px;">暂无文章，点击右上角「+ 导入/新建文章」添加一段英文吧。</div>';
+          return;
+        }
+        if (artState.done || artState.idx >= art.sentences.length) {
+          const sec = Math.max(1, Math.round((Date.now() - (artState.startTime || Date.now())) / 1000));
+          const acc = artState.keys ? Math.max(0, Math.round(((artState.keys - artState.wrongKeys) / artState.keys) * 100)) : 100;
+          const wpm = Math.round((artState.chars / 5) / (sec / 60));
+          stage.innerHTML = `
+            <div style="text-align:center; padding:20px 10px;">
+              <div style="font-size:20px; font-weight:700; color:var(--teal); margin-bottom:10px;">🎉 完成整篇《${esc(art.title)}》！</div>
+              <div style="font-size:13.5px; color:var(--muted); margin-bottom:18px;">共 ${art.sentences.length} 句 · 耗时 ${sec} 秒 · 正确率 ${acc}% · 速度 ${wpm} WPM</div>
+              <button class="btn btn-teal" id="artRestartBtn">再来一遍</button>
+            </div>`;
+          document.getElementById('artRestartBtn').addEventListener('click', () => {
+            artState = { idx: 0, mode: artState.mode, hintShown: false, startTime: 0, keys: 0, wrongKeys: 0, chars: 0, done: false };
+            renderArticleStage();
+          });
+          return;
+        }
+
+        const sent = art.sentences[artState.idx];
+        const target = normSentence(sent.en);
+        const isBlind = artState.mode === 'blind';
+
+        stage.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>${esc(art.title)}</strong>
+              <span style="font-size:12px; color:var(--muted);">第 ${artState.idx + 1} / ${art.sentences.length} 句</span>
+              <div class="mode-pills">
+                <button class="mode-pill ${!isBlind ? 'active' : ''}" data-amode="follow">跟打模式</button>
+                <button class="mode-pill ${isBlind ? 'active' : ''}" data-amode="blind">默写模式</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm" id="artAutoZhBtn">✨ 补全译文</button>
+              <button class="btn btn-danger btn-sm" id="artDelBtn">删文章</button>
+            </div>
+          </div>
+          <div class="art-zh">${esc(sent.zh || '（暂无中文译文，可点右上角「✨ 补全译文」）')}</div>
+          <div class="art-live" id="artLive"></div>
+          <input type="text" class="art-input" id="artInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${isBlind ? '听音/看中文默写整句...' : '照着上方句子逐字母敲击...'}" />
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm" id="artSpeakBtn">🎧 朗读本句 (Ctrl+Space)</button>
+              ${isBlind ? `<button class="btn btn-sm" id="artHintBtn">${artState.hintShown ? '隐藏原句' : '👁 偷看原句'}</button>` : ''}
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" id="artPrevBtn" ${artState.idx === 0 ? 'disabled' : ''}>上一句</button>
+              <button class="btn btn-teal btn-sm" id="artNextBtn">下一句</button>
+            </div>
+          </div>`;
+
+        const liveEl = document.getElementById('artLive');
+        const input = document.getElementById('artInput');
+
+        const renderLive = (typedRaw) => {
+          const typed = normSentence(typedRaw).length ? typedRaw.replace(/[’‘]/g, "'").replace(/[“”]/g, '"') : '';
+          if (isBlind && !artState.hintShown) {
+            if (!typed) {
+              liveEl.innerHTML = '<span class="ll-ghost" style="font-size:14px;">默写模式：直接输入整句（按 Ctrl+Space 可重听）</span>';
+              return;
+            }
+            let h = '';
+            for (let i = 0; i < typed.length; i++) {
+              const ok = target[i] && typed[i].toLowerCase() === target[i].toLowerCase();
+              h += `<span class="${ok ? 'll-ok' : 'll-err'}">${esc(typed[i])}</span>`;
+            }
+            liveEl.innerHTML = h;
+            return;
+          }
+          let h = '';
+          for (let i = 0; i < Math.max(target.length, typed.length); i++) {
+            const tc = target[i] || '';
+            const ic = typed[i];
+            if (ic === undefined) {
+              h += `<span class="ll-ghost ${i === typed.length ? 'll-cur' : ''}">${esc(tc)}</span>`;
+            } else if (tc && ic.toLowerCase() === tc.toLowerCase()) {
+              h += `<span class="ll-ok">${esc(tc)}</span>`;
+            } else {
+              h += `<span class="ll-err">${esc(ic)}</span>`;
+            }
+          }
+          liveEl.innerHTML = h;
+        };
+        renderLive('');
+        speak(target, Math.max(0.8, state.settings.rate - 0.05), 1);
+        setTimeout(() => input.focus(), 40);
+
+        let prevLen = 0;
+        input.addEventListener('input', () => {
+          if (!artState.startTime) artState.startTime = Date.now();
+          const val = input.value.replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+          renderLive(val);
+          if (val.length > prevLen) {
+            artState.keys++;
+            const idx = val.length - 1;
+            const ok = target[idx] && val[idx].toLowerCase() === target[idx].toLowerCase();
+            if (!ok) {
+              artState.wrongKeys++;
+              playKeyClick(true);
+            } else {
+              playKeyClick(false);
+            }
+          }
+          prevLen = val.length;
+          if (normSentence(val).toLowerCase() === target.toLowerCase()) {
+            artState.chars += target.length;
+            playSfx(true);
+            stopSpeech();
+            artState.idx++;
+            artState.hintShown = false;
+            if (artState.idx >= art.sentences.length) artState.done = true;
+            setTimeout(renderArticleStage, 260);
+          }
+        });
+
+        input.addEventListener('keydown', e => {
+          if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); speak(target, Math.max(0.8, state.settings.rate - 0.05), 1); }
+        });
+
+        stage.querySelectorAll('[data-amode]').forEach(b => b.addEventListener('click', () => {
+          artState.mode = b.dataset.amode;
+          artState.hintShown = false;
+          stopSpeech();
+          renderArticleStage();
+        }));
+        document.getElementById('artSpeakBtn').addEventListener('click', () => { speak(target, Math.max(0.8, state.settings.rate - 0.05), 1); input.focus(); });
+        document.getElementById('artHintBtn')?.addEventListener('click', () => { artState.hintShown = !artState.hintShown; renderArticleStage(); });
+        document.getElementById('artPrevBtn').addEventListener('click', () => { if (artState.idx > 0) { stopSpeech(); artState.idx--; artState.hintShown = false; renderArticleStage(); } });
+        document.getElementById('artNextBtn').addEventListener('click', () => {
+          stopSpeech(); artState.idx++; artState.hintShown = false;
+          if (artState.idx >= art.sentences.length) artState.done = true;
+          renderArticleStage();
+        });
+        document.getElementById('artDelBtn').addEventListener('click', () => {
+          if (state.articles.length <= 1) { toast('至少保留一篇文章'); return; }
+          state.articles = state.articles.filter(x => x.id !== art.id);
+          curArtId = state.articles[0].id;
+          artState = { idx: 0, mode: artState.mode, hintShown: false, startTime: 0, keys: 0, wrongKeys: 0, chars: 0, done: false };
+          saveState(); renderArticlesView(); toast('已删除文章');
+        });
+        document.getElementById('artAutoZhBtn').addEventListener('click', async () => {
+          const missing = art.sentences.filter(s => !s.zh);
+          if (!missing.length) { toast('本篇文章译文已完整'); return; }
+          toast(`正在翻译 ${missing.length} 句...`);
+          let ok = 0;
+          for (const s of missing) {
+            try {
+              const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(s.en) + '&langpair=en|zh-CN');
+              if (r.ok) {
+                const d = await r.json();
+                const zh = String(d?.responseData?.translatedText || '').trim();
+                if (zh) { s.zh = zh; ok++; }
+              }
+            } catch (e) {}
+            await new Promise(r => setTimeout(r, 200));
+          }
+          saveState(); renderArticleStage(); toast(`译文补全完成（${ok} 句）`);
+        });
+      }
+
+      document.getElementById('toggleAddArtBtn')?.addEventListener('click', () => {
+        const panel = document.getElementById('addArtPanel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('cancelAddArtBtn')?.addEventListener('click', () => {
+        document.getElementById('addArtPanel').style.display = 'none';
+      });
+      document.getElementById('saveNewArtBtn')?.addEventListener('click', () => {
+        const title = document.getElementById('newArtTitle').value.trim() || ('自定义文章 ' + (state.articles.length + 1));
+        const enRaw = document.getElementById('newArtEn').value.trim();
+        if (!enRaw) { toast('请先输入英文正文'); return; }
+        const enLines = enRaw
+          .replace(/([.!?])\s+(?=[A-Z"“'])/g, '$1\n')
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        const zhLines = document.getElementById('newArtZh').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const sentences = enLines.map((en, i) => ({ en, zh: zhLines[i] || '' }));
+        const art = { id: uid('art'), title, sentences };
+        state.articles.unshift(art);
+        curArtId = art.id;
+        artState = { idx: 0, mode: 'follow', hintShown: false, startTime: 0, keys: 0, wrongKeys: 0, chars: 0, done: false };
+        saveState();
+        document.getElementById('newArtTitle').value = '';
+        document.getElementById('newArtEn').value = '';
+        document.getElementById('newArtZh').value = '';
+        document.getElementById('addArtPanel').style.display = 'none';
+        renderArticlesView();
+        toast(`已保存《${title}》（共 ${sentences.length} 句）`);
+      });
+
       // Top & Quick Buttons
       document.getElementById('openImportTopBtn').addEventListener('click', () => switchView('vocab'));
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
@@ -2521,7 +3117,10 @@
           <div class="setting-row"><span>发音语速 (${Number(state.settings.rate).toFixed(1)}x)</span><input type="range" id="sRate" min="0.5" max="2.0" step="0.1" value="${state.settings.rate}" /></div>
           <div class="setting-row"><span>自动朗读次数</span><input type="number" id="sRep" min="1" max="3" value="${state.settings.repeat}" style="width:64px;" /></div>
           <div class="setting-row"><span>语音选择</span><select id="sVoice" style="max-width:190px;"><option value="">系统默认英语</option>${voices.map(v => `<option value="${esc(v.voiceURI)}" ${state.settings.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>
+          <div class="setting-row"><span>口音偏好</span><select id="sAccent"><option value="us" ${state.settings.accent !== 'uk' ? 'selected' : ''}>美音 (US)</option><option value="uk" ${state.settings.accent === 'uk' ? 'selected' : ''}>英音 (UK)</option></select></div>
           <div class="setting-row"><span>每单元单词数</span><input type="number" id="sUnitSize" min="3" max="100" value="${getUnitSize()}" style="width:72px;" /></div>
+          <div class="setting-row"><span>本轮错词末尾回炉</span><input type="checkbox" id="sRequeue" ${state.settings.requeueWrong !== false ? 'checked' : ''} /></div>
+          <div class="setting-row"><span>机械键盘打字音效</span><input type="checkbox" id="sKeySound" ${state.settings.keySound !== false ? 'checked' : ''} /></div>
           <div class="setting-row"><span>提示音效</span><input type="checkbox" id="sSfx" ${state.settings.sfx ? 'checked' : ''} /></div>
         `, [
           { label: '取消' },
@@ -2529,10 +3128,13 @@
             state.settings.rate = Number(document.getElementById('sRate').value) || 1.0;
             state.settings.repeat = Math.min(3, Math.max(1, Number(document.getElementById('sRep').value) || 1));
             state.settings.voiceURI = document.getElementById('sVoice').value;
+            state.settings.accent = document.getElementById('sAccent').value === 'uk' ? 'uk' : 'us';
+            state.settings.requeueWrong = document.getElementById('sRequeue').checked;
+            state.settings.keySound = document.getElementById('sKeySound').checked;
             state.settings.sfx = document.getElementById('sSfx').checked;
             const us = parseInt(document.getElementById('sUnitSize').value, 10);
             if (Number.isFinite(us) && us >= 3 && us <= 100) state.settings.unitSize = us;
-            saveState(); renderUnits(); toast('设置已保存');
+            updateTopToggles(); saveState(); renderUnits(); toast('设置已保存');
           }}
         ]);
       });
