@@ -31,10 +31,34 @@
           "kind": "outside",
           "summary": "Skola 风格主动默写 · 差异对比 · FSRS 间隔重复",
           "target": "cards/index.html"
+        },
+        {
+          "caption": "元素周期表",
+          "kind": "outside",
+          "summary": "",
+          "target": "https://periodic-lab.netlify.app"
+        },
+        {
+          "caption": "Madar",
+          "kind": "outside",
+          "summary": "一个英文网站，内有各种可虚拟实操的物理现象等",
+          "target": "https://hasnain7abbas.github.io/Madar/"
+        },
+        {
+          "caption": "Awesome 教学教育资源",
+          "kind": "outside",
+          "summary": "",
+          "target": "https://github.com/eanfs/awesome-edu-resources"
+        },
+        {
+          "caption": "数学与物理Steps",
+          "kind": "outside",
+          "summary": "纯原生 JavaScript 写的互动微课（无账号、无广告，直接跑在 GitHub Pages），覆盖数学、逻辑、物理与 AI。每一屏都让你先动手拖拽、抛物、预测结果再揭晓规律。",
+          "target": "https://hclivess.github.io/steps/#/"
         }
       ],
-      "locked": true,
-      "folded": true
+      "folded": true,
+      "locked": true
     },
     {
       "caption": "网盘",
