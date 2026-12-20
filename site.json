@@ -1,0 +1,94 @@
+{
+  "chapters": [
+    {
+      "caption": "学校",
+      "entries": [
+        {
+          "caption": "查看作业",
+          "kind": "viewer",
+          "summary": "最新一张作业截图，附上传时间",
+          "target": "school/view.html"
+        },
+        {
+          "caption": "上传作业",
+          "kind": "viewer",
+          "summary": "站内窗口上传，支持 Ctrl+V 直接贴截图",
+          "target": "school/upload.html"
+        }
+      ]
+    },
+    {
+      "caption": "学习",
+      "entries": [
+        {
+          "caption": "单词",
+          "kind": "outside",
+          "summary": "单词听写 · 词形短语拓展 · 记忆曲线",
+          "target": "words/index.html"
+        },
+        {
+          "caption": "闪卡复习",
+          "kind": "outside",
+          "summary": "Skola 风格主动默写 · 差异对比 · FSRS 间隔重复",
+          "target": "cards/index.html"
+        }
+      ]
+    },
+    {
+      "caption": "网盘",
+      "entries": [
+        {
+          "caption": "个人网盘",
+          "kind": "outside",
+          "summary": "小文件云盘 · 文件夹分类 · 拖拽/粘贴上传 · 在线预览",
+          "target": "drive/index.html"
+        }
+      ]
+    },
+    {
+      "caption": "关于",
+      "entries": [
+        {
+          "caption": "我是谁",
+          "kind": "note",
+          "paragraphs": []
+        },
+        {
+          "caption": "现在",
+          "kind": "note",
+          "paragraphs": []
+        }
+      ]
+    },
+    {
+      "caption": "链接",
+      "entries": [
+        {
+          "caption": "小说",
+          "kind": "outside",
+          "summary": "目录 · 字号 · 背景可调 · 读者评论",
+          "target": "novel/index.html"
+        },
+        {
+          "caption": "bilibili",
+          "kind": "outside",
+          "summary": "我的 B 站主页",
+          "target": "https://space.bilibili.com/2094854137"
+        },
+        {
+          "caption": "github",
+          "kind": "outside",
+          "summary": "github",
+          "target": "https://github.com/Radia1223"
+        },
+        {
+          "caption": "LOFTER",
+          "kind": "outside",
+          "summary": "老福特",
+          "target": "https://https://chunxueyouluolanqiaopan.lofter.com/"
+        }
+      ],
+      "folded": true
+    }
+  ]
+}
