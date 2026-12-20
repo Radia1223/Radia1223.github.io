@@ -67,6 +67,54 @@
           "kind": "outside",
           "summary": "轻量级浏览器端 2D/3D 数学可视化库，引入单个 JS 就能在网页里画出可拖拽旋转的函数与几何模型。",
           "target": "https://mathcell.org/"
+        },
+        {
+          "caption": "PhET 虚拟实验",
+          "kind": "outside",
+          "summary": "科罗拉多大学中文全科实验台 · 物化生数全覆盖",
+          "target": "https://phet.colorado.edu/zh_CN/"
+        },
+        {
+          "caption": "CircuitJS 电路",
+          "kind": "outside",
+          "summary": "实时模拟与数字电路仿真 · 电流动画与示波器",
+          "target": "https://www.falstad.com/circuit/"
+        },
+        {
+          "caption": "CircuitVerse",
+          "kind": "outside",
+          "summary": "在线数字逻辑电路搭建 · 门电路与交互教程",
+          "target": "https://circuitverse.org/"
+        },
+        {
+          "caption": "光学仿真",
+          "kind": "outside",
+          "summary": "2D 几何光学实验室 · 透镜反射折射与色散",
+          "target": "https://phydemo.app/ray-optics/"
+        },
+        {
+          "caption": "力学仿真",
+          "kind": "outside",
+          "summary": "实时经典力学动画 · 弹簧双摆碰撞与相图",
+          "target": "https://www.myphysicslab.com/"
+        },
+        {
+          "caption": "元素周期表 3D",
+          "kind": "outside",
+          "summary": "3D 玻尔轨道模型 · 元素对比 · 趋势图与测验",
+          "target": "https://periodic-table-b0e79.web.app"
+        },
+        {
+          "caption": "Atomix 周期表",
+          "kind": "outside",
+          "summary": "轻量元素周期表 · 分类高亮与快速检索",
+          "target": "https://independent-coder.github.io/Atomix/"
+        },
+        {
+          "caption": "Sandboxels 沙盒",
+          "kind": "outside",
+          "summary": "500+ 物质化学/物理沙盒 · 酸碱燃烧与相变",
+          "target": "https://sandboxels.r74n.com/"
         }
       ],
       "folded": true,
