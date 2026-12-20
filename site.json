@@ -64,18 +64,6 @@
       "caption": "链接",
       "entries": [
         {
-          "caption": "小说",
-          "kind": "outside",
-          "summary": "目录 · 字号 · 背景可调 · 读者评论",
-          "target": "novel/index.html"
-        },
-        {
-          "caption": "bilibili",
-          "kind": "outside",
-          "summary": "我的 B 站主页",
-          "target": "https://space.bilibili.com/2094854137"
-        },
-        {
           "caption": "github",
           "kind": "outside",
           "summary": "github",
@@ -86,6 +74,18 @@
           "kind": "outside",
           "summary": "老福特",
           "target": "https://chunxueyouluolanqiaopan.lofter.com/"
+        },
+        {
+          "caption": "小说",
+          "kind": "outside",
+          "summary": "目录 · 字号 · 背景可调 · 读者评论",
+          "target": "novel/index.html"
+        },
+        {
+          "caption": "bilibili",
+          "kind": "outside",
+          "summary": "我的 B 站主页",
+          "target": "https://space.bilibili.com/2094854137"
         }
       ],
       "folded": true
