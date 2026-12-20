@@ -55,14 +55,19 @@ async function load(){
       return;
     }
     if (!m.ok) throw new Error('HTTP ' + m.status);
-    const meta = JSON.parse(atob((await m.json()).content.replace(/\n/g, '')));
+    const b64 = (await m.json()).content.replace(/\n/g, '');
+    const metaBytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const meta = JSON.parse(new TextDecoder('utf-8').decode(metaBytes));
 
     /* 2. 图片本体：contents API 取 raw 流，加时间戳绕缓存 */
     const r = await fetch(`${API}/repos/${REPO}/contents/school/homework.png?t=${Date.now()}`,
       { headers: { 'Accept':'application/vnd.github.raw' } });
     if (!r.ok) throw new Error('图片 HTTP ' + r.status);
     const blob = await r.blob();
-    img.src = URL.createObjectURL(blob);
+    if (img.dataset.objUrl) URL.revokeObjectURL(img.dataset.objUrl);
+    const objUrl = URL.createObjectURL(blob);
+    img.dataset.objUrl = objUrl;
+    img.src = objUrl;
     img.onload = () => { img.classList.add('on'); ph.hidden = true; };
 
     const t = new Date(meta.time);
@@ -74,6 +79,11 @@ async function load(){
   }
 }
 $('#refresh').addEventListener('click', load);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && window.parent !== window) {
+    try { window.parent.postMessage({ type: 'hw-close' }, '*'); } catch (_) {}
+  }
+});
 load();
 </script>
 </body>

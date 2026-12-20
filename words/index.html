@@ -1605,7 +1605,7 @@
 
       function renderCurve() {
         const now = Date.now();
-        const due = allWords().filter(w => { const s = state.progress[w.word.toLowerCase()]; return s && s.nextReview > 0 && s.nextReview <= now; });
+        const due = allWords().filter(w => { if (isMastered(w.word)) return false; const s = state.progress[w.word.toLowerCase()]; return s && s.nextReview > 0 && s.nextReview <= now; });
         document.getElementById('curveDueText').textContent = due.length;
       }
 
@@ -2724,13 +2724,21 @@
       }
 
       async function getCloudSha() {
-        const r = await fetch(`${CLOUD_API}/repos/${CLOUD_REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`, {
+        const idx = CLOUD_PATH.lastIndexOf('/');
+        const dir = idx >= 0 ? CLOUD_PATH.slice(0, idx) : '';
+        const fname = idx >= 0 ? CLOUD_PATH.slice(idx + 1) : CLOUD_PATH;
+        const url = dir
+          ? `${CLOUD_API}/repos/${CLOUD_REPO}/contents/${dir}?t=${Date.now()}`
+          : `${CLOUD_API}/repos/${CLOUD_REPO}/contents?t=${Date.now()}`;
+        const r = await fetch(url, {
           headers: { 'Authorization': 'Bearer ' + cloudToken, 'Accept': 'application/vnd.github+json' }
         });
         if (r.status === 404) return null;
         if (!r.ok) throw new Error('读取 SHA 失败 HTTP ' + r.status);
-        const data = await r.json();
-        return data.sha || null;
+        const list = await r.json();
+        if (!Array.isArray(list)) return list.sha || null;
+        const hit = list.find(x => x.name === fname);
+        return hit ? hit.sha : null;
       }
 
       async function cloudPush() {
@@ -2841,9 +2849,21 @@
         cloudPull(true);
       }
 
+      function syncUnitSizeSelect() {
+        const sel = document.getElementById('unitSizeSelect');
+        if (!sel) return;
+        const v = String(getUnitSize());
+        if (!Array.from(sel.options).some(o => o.value === v)) {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = `${v} 词`;
+          sel.appendChild(opt);
+        }
+        sel.value = v;
+      }
       const unitSizeSel = document.getElementById('unitSizeSelect');
       if (unitSizeSel) {
-        unitSizeSel.value = String(getUnitSize());
+        syncUnitSizeSelect();
         unitSizeSel.addEventListener('change', () => {
           state.settings.unitSize = parseInt(unitSizeSel.value, 10) || 10;
           saveState();
@@ -2875,8 +2895,9 @@
         const favs = allWords().filter(w => isFav(w.word));
         if (!favs.length) { toast('收藏本还是空的，在学习时点「☆ 收藏」即可加入'); return; }
         openUnitFlow('★ 收藏本听打', favs, null, false);
+        if (!studyCtx) return;
         studyCtx.phase = 'dictation';
-        studyCtx.dictQueue = shuffle(favs);
+        studyCtx.dictQueue = shuffle(studyCtx.words);
         renderStudyPhase();
       });
 
@@ -3134,7 +3155,7 @@
             state.settings.sfx = document.getElementById('sSfx').checked;
             const us = parseInt(document.getElementById('sUnitSize').value, 10);
             if (Number.isFinite(us) && us >= 3 && us <= 100) state.settings.unitSize = us;
-            updateTopToggles(); saveState(); renderUnits(); toast('设置已保存');
+            updateTopToggles(); syncUnitSizeSelect(); saveState(); renderUnits(); toast('设置已保存');
           }}
         ]);
       });
@@ -3156,8 +3177,9 @@
         const deck = getDeck(state.selectedDeckId);
         if (!deck || !deck.words.length) { toast('当前词库为空'); return; }
         openUnitFlow(`${deck.name} · 全部听打`, deck.words, null, false);
+        if (!studyCtx) return;
         studyCtx.phase = 'dictation';
-        studyCtx.dictQueue = shuffle(deck.words);
+        studyCtx.dictQueue = shuffle(studyCtx.words);
         renderStudyPhase();
       });
 
@@ -3173,17 +3195,19 @@
         }));
         if (!phItems.length) { toast('当前词库暂无短语搭配数据'); return; }
         openUnitFlow(`${deck.name} · 短语听打`, phItems, null, false);
+        if (!studyCtx) return;
         studyCtx.phase = 'dictation';
-        studyCtx.dictQueue = shuffle(phItems);
+        studyCtx.dictQueue = shuffle(studyCtx.words);
         renderStudyPhase();
       });
 
       document.getElementById('startWrongDictBtn').addEventListener('click', () => {
-        const errs = allWords().filter(w => (state.progress[w.word.toLowerCase()] || {}).wrong > 0);
+        const errs = allWords().filter(w => !isMastered(w.word) && (state.progress[w.word.toLowerCase()] || {}).wrong > 0);
         if (!errs.length) { toast('太棒了，目前没有错词！'); return; }
         openUnitFlow('错词本强化', errs, null, true);
+        if (!studyCtx) return;
         studyCtx.phase = 'dictation';
-        studyCtx.dictQueue = shuffle(errs);
+        studyCtx.dictQueue = shuffle(studyCtx.words);
         renderStudyPhase();
       });
 

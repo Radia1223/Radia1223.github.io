@@ -533,12 +533,20 @@ async function previewFile(item) {
 }
 
 async function getSha(path) {
-  const r = await fetch(`${API}/repos/${cfg.repo}/contents/${encodePath(path)}?t=${Date.now()}`, {
-    headers: authHeaders()
-  });
+  const clean = String(path || '').replace(/^\/+|\/+$/g, '');
+  const idx = clean.lastIndexOf('/');
+  const dir = idx >= 0 ? clean.slice(0, idx) : '';
+  const fname = idx >= 0 ? clean.slice(idx + 1) : clean;
+  const url = dir
+    ? `${API}/repos/${cfg.repo}/contents/${encodePath(dir)}?t=${Date.now()}`
+    : `${API}/repos/${cfg.repo}/contents?t=${Date.now()}`;
+  const r = await fetch(url, { headers: authHeaders() });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('GET SHA HTTP ' + r.status);
-  return (await r.json()).sha || null;
+  const list = await r.json();
+  if (!Array.isArray(list)) return list.sha || null;
+  const hit = list.find(x => x.name === fname);
+  return hit ? hit.sha : null;
 }
 
 async function putFile(path, b64Content, message) {

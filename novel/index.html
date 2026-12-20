@@ -99,6 +99,130 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
   .bar .book{font-size:14px}
   .tools .label{display:none}
 }
+
+/* 作者在线更新弹窗 */
+.tools button.edit-btn{margin-left:6px;border-color:var(--seal);color:var(--seal)}
+.tools button.edit-btn:hover{background:var(--seal);color:#fffdf9}
+.modal-mask{
+  position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(20,18,14,.55);backdrop-filter:blur(2px);
+}
+.modal-mask.open{display:flex}
+.modal-box{
+  width:min(720px,100%);max-height:90dvh;display:flex;flex-direction:column;
+  background:var(--paper-lit);color:var(--ink);border:1px solid var(--line);
+  border-radius:4px;box-shadow:0 18px 48px rgba(0,0,0,.22);overflow:hidden;
+}
+.modal-hd{
+  display:flex;align-items:center;gap:10px;padding:14px 18px;
+  border-bottom:1px solid var(--line);background:var(--paper);
+}
+.modal-hd h3{margin:0;font-family:var(--kai);font-weight:400;font-size:18px;margin-right:auto}
+.modal-hd button{
+  appearance:none;background:transparent;border:1px solid var(--line);color:var(--ink2);
+  font:12px/1 var(--mono);padding:5px 10px;border-radius:2px;cursor:pointer;
+}
+.modal-hd button:hover{border-color:var(--seal);color:var(--seal)}
+.modal-bd{padding:16px 18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.m-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px;flex-wrap:wrap}
+.m-tab{
+  appearance:none;background:transparent;border:1px solid var(--line);color:var(--ink2);
+  font:12.5px/1 var(--hei);padding:7px 12px;border-radius:2px;cursor:pointer;
+}
+.m-tab.on{background:var(--seal);border-color:var(--seal);color:#fffdf9}
+.m-field{display:flex;flex-direction:column;gap:6px}
+.m-field label{font:12px/1.2 var(--mono);color:var(--faint);display:flex;justify-content:space-between;align-items:center}
+.m-input,.m-select,.m-textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:2px;
+  background:var(--paper);color:var(--ink);font:14px/1.6 var(--hei);outline:none;
+}
+.m-input:focus,.m-select:focus,.m-textarea:focus{border-color:var(--seal)}
+.m-textarea{min-height:220px;resize:vertical;font-size:14.5px;line-height:1.8}
+.m-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.m-row > .m-field{flex:1;min-width:180px}
+.m-btn{
+  appearance:none;background:transparent;border:1px solid var(--line);color:var(--ink);
+  font:13px/1 var(--hei);padding:9px 16px;border-radius:2px;cursor:pointer;
+}
+.m-btn:hover{border-color:var(--seal);color:var(--seal)}
+.m-btn.primary{background:var(--seal);border-color:var(--seal);color:#fffdf9}
+.m-btn.primary:hover{opacity:.9;color:#fffdf9}
+.m-btn:disabled{opacity:.5;cursor:not-allowed}
+.m-msg{font:12.5px/1.6 var(--hei);color:var(--ink2);min-height:1.2em}
+.m-msg.err{color:var(--seal)}
+.m-msg.ok{color:#2e6f40}
+.m-hint{font:12px/1.6 var(--hei);color:var(--faint)}
+.m-pane{display:none;flex-direction:column;gap:12px}
+.m-pane.on{display:flex}
+@media (max-width:760px){
+  .tools button.edit-btn{margin-left:0}
+}
+
+
+/* 读者评论区 */
+.main-col{min-width:0;max-width:1080px}
+.comments-wrap{
+  margin-top:40px;padding-top:28px;border-top:1px solid var(--line);
+}
+.cmt-hd{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;
+}
+.cmt-hd h2{
+  margin:0;font-family:var(--kai);font-weight:400;font-size:21px;color:var(--ink);
+  margin-right:auto;
+}
+.cmt-hd .m-select{width:auto;min-width:140px;padding:6px 9px;font-size:12.5px}
+.cmt-auth-bar{
+  background:var(--paper-lit);border:1px solid var(--line);border-radius:4px;
+  padding:14px 16px;margin-bottom:18px;
+}
+.cmt-user-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;
+  font:13px/1.4 var(--hei);color:var(--ink2);
+}
+.cmt-user-row strong{color:var(--ink);font-weight:600}
+.cmt-auth-tabs{display:flex;gap:6px;margin-bottom:12px}
+.cmt-auth-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.cmt-auth-form .m-field{flex:1;min-width:150px}
+.cmt-compose{display:flex;flex-direction:column;gap:10px}
+.cmt-compose textarea{
+  width:100%;min-height:92px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:2px;background:var(--paper);color:var(--ink);
+  font:14px/1.7 var(--hei);resize:vertical;outline:none;
+}
+.cmt-compose textarea:focus{border-color:var(--seal)}
+.cmt-compose-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cmt-compose-foot .m-select{width:auto;min-width:150px;padding:6px 9px;font-size:12.5px}
+.cmt-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.cmt-item{
+  padding:13px 15px;border:1px solid var(--line);border-radius:4px;
+  background:var(--paper-lit);
+}
+.cmt-meta{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;
+  font:12px/1.3 var(--mono);color:var(--faint);
+}
+.cmt-meta .cmt-author{
+  font-family:var(--hei);font-size:13.5px;font-weight:600;color:var(--ink);
+}
+.cmt-meta .cmt-tag{
+  border:1px solid var(--line);padding:1px 6px;border-radius:2px;
+  font-family:var(--hei);font-size:11.5px;color:var(--ink2);
+}
+.cmt-meta .cmt-del{
+  margin-left:auto;appearance:none;background:transparent;border:0;
+  color:var(--faint);font:12px/1 var(--hei);cursor:pointer;padding:2px 4px;
+}
+.cmt-meta .cmt-del:hover{color:var(--seal)}
+.cmt-text{
+  margin:0;font:14.5px/1.75 var(--hei);color:var(--ink);
+  white-space:pre-wrap;word-break:break-word;
+}
+.cmt-empty{
+  padding:20px 14px;text-align:center;color:var(--faint);
+  font:13px/1.6 var(--hei);border:1px dashed var(--line);border-radius:4px;
+}
+
 </style>
 </head>
 <body data-theme="paper">
@@ -111,6 +235,7 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
     <button type="button" id="fsDown" aria-label="减小字号">A−</button>
     <span class="fsval" id="fsVal">17</span>
     <button type="button" id="fsUp" aria-label="增大字号">A+</button>
+    <button type="button" class="edit-btn" id="openAdminBtn" title="作者在线更新小说">✍ 更新小说</button>
     <div class="swatches" id="swatches">
       <button type="button" class="swatch on" data-theme="paper" aria-label="纸白"></button>
       <button type="button" class="swatch" data-theme="warm" aria-label="米黄"></button>
@@ -125,7 +250,169 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
     <div class="section books" id="books"><div class="sect-h">书架</div></div>
     <div class="section" id="toc"><div class="sect-h">目录</div></div>
   </aside>
-  <main class="read" id="read"></main>
+  <div class="main-col">
+    <main class="read" id="read"></main>
+    <section class="comments-wrap" id="commentsWrap" aria-label="读者评论">
+      <div class="cmt-hd">
+        <h2 id="cmtHeading">读者评论</h2>
+        <select id="cmtFilterCh" class="m-select" aria-label="按章节筛选评论">
+          <option value="">全部章节</option>
+        </select>
+        <button type="button" class="m-btn" id="cmtRefreshBtn" style="padding:6px 12px;font-size:12.5px">刷新</button>
+      </div>
+
+      <div class="cmt-auth-bar">
+        <div id="cmtLoggedOut">
+          <div class="cmt-auth-tabs" id="cmtAuthTabs">
+            <button type="button" class="m-tab on" data-mode="login">登录</button>
+            <button type="button" class="m-tab" data-mode="register">注册新账号</button>
+          </div>
+          <div class="cmt-auth-form">
+            <div class="m-field">
+              <label for="cmtUser">用户名</label>
+              <input type="text" id="cmtUser" class="m-input" placeholder="2–20 位字符（中英文均可）" maxlength="20" autocomplete="username">
+            </div>
+            <div class="m-field">
+              <label for="cmtPass">密码</label>
+              <input type="password" id="cmtPass" class="m-input" placeholder="至少 6 位" autocomplete="current-password">
+            </div>
+            <button type="button" class="m-btn primary" id="cmtAuthBtn">登录</button>
+          </div>
+          <div class="m-hint" id="cmtAuthHint" style="margin-top:8px">登录或注册后即可发表评论，只需用户名和密码，无需邮箱验证。</div>
+        </div>
+
+        <div id="cmtLoggedIn" style="display:none">
+          <div class="cmt-user-row">
+            <span>当前账号：<strong id="cmtWho"></strong></span>
+            <button type="button" class="m-btn" id="cmtLogoutBtn" style="padding:5px 10px;font-size:12px">退出登录</button>
+          </div>
+          <div class="cmt-compose">
+            <textarea id="cmtInput" maxlength="1000" placeholder="写下你的想法、催更或吐槽…"></textarea>
+            <div class="cmt-compose-foot">
+              <select id="cmtTargetCh" class="m-select" aria-label="评论所属章节">
+                <option value="">整本书</option>
+              </select>
+              <span class="m-hint" id="cmtCharCount" style="margin-right:auto">0 / 1000</span>
+              <button type="button" class="m-btn primary" id="cmtPostBtn">发表评论</button>
+            </div>
+          </div>
+        </div>
+        <div class="m-msg" id="cmtMsg" style="margin-top:6px"></div>
+      </div>
+
+      <div class="cmt-list" id="cmtList">
+        <div class="cmt-empty">正在加载评论…</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+
+<div class="modal-mask" id="adminMask" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-hd">
+      <h3 id="adminTitle">作者更新工作台</h3>
+      <button type="button" id="adminLockBtn" style="display:none">锁定</button>
+      <button type="button" id="adminCloseBtn">关闭</button>
+    </div>
+    <div class="modal-bd">
+      <div id="adminLockPane" class="m-pane on">
+        <p class="m-hint" style="margin:0">输入与作业上传页相同的作者口令，解锁后即可直接在网页里追加新章节、修改正文或新建书目，无需手动上传 GitHub。</p>
+        <div class="m-row">
+          <div class="m-field">
+            <label for="adminPass">作者口令</label>
+            <input type="password" id="adminPass" class="m-input" placeholder="输入口令…" autocomplete="current-password">
+          </div>
+        </div>
+        <div class="m-row">
+          <button type="button" class="m-btn primary" id="adminUnlockBtn">解锁工作台</button>
+          <span class="m-hint">仅保存在当前标签页会话中，关闭网页自动清除。</span>
+        </div>
+        <div class="m-msg" id="lockMsg"></div>
+      </div>
+
+      <div id="adminWorkPane" class="m-pane">
+        <div class="m-tabs" id="adminTabs">
+          <button type="button" class="m-tab on" data-tab="append">追加新章节</button>
+          <button type="button" class="m-tab" data-tab="full">全文编辑 / 导入</button>
+          <button type="button" class="m-tab" data-tab="newbook">新建一本书</button>
+        </div>
+
+        <div id="pane-append" class="m-pane on">
+          <div class="m-row">
+            <div class="m-field">
+              <label for="apBook">选择书籍</label>
+              <select id="apBook" class="m-select"></select>
+            </div>
+            <div class="m-field">
+              <label for="apTitle">新章节标题（自动加 # ）</label>
+              <input type="text" id="apTitle" class="m-input" placeholder="例如：第三章 雨夜">
+            </div>
+          </div>
+          <div class="m-field">
+            <label for="apBody">
+              <span>章节正文（空行分段）</span>
+              <span id="apCount">0 字</span>
+            </label>
+            <textarea id="apBody" class="m-textarea" placeholder="直接粘贴或输入新章节正文…"></textarea>
+          </div>
+          <div class="m-row">
+            <button type="button" class="m-btn primary" id="apSubmitBtn">发布新章节</button>
+            <label class="m-btn" style="cursor:pointer">从 .txt 填入<input type="file" id="apFile" accept=".txt,text/plain" hidden></label>
+          </div>
+        </div>
+
+        <div id="pane-full" class="m-pane">
+          <div class="m-row">
+            <div class="m-field">
+              <label for="edBook">选择书籍</label>
+              <select id="edBook" class="m-select"></select>
+            </div>
+            <div style="align-self:flex-end;display:flex;gap:8px">
+              <button type="button" class="m-btn" id="edReloadBtn">拉取最新全文</button>
+              <label class="m-btn" style="cursor:pointer">导入 .txt<input type="file" id="edFile" accept=".txt,text/plain" hidden></label>
+            </div>
+          </div>
+          <div class="m-field">
+            <label for="edBody">
+              <span>全文内容（章节以「# 标题」开头）</span>
+              <span id="edCount">0 字</span>
+            </label>
+            <textarea id="edBody" class="m-textarea" style="min-height:280px" placeholder="点击「拉取最新全文」载入内容…"></textarea>
+          </div>
+          <div class="m-row">
+            <button type="button" class="m-btn primary" id="edSubmitBtn">保存全文到 GitHub</button>
+          </div>
+        </div>
+
+        <div id="pane-newbook" class="m-pane">
+          <div class="m-row">
+            <div class="m-field">
+              <label for="nbTitle">书名</label>
+              <input type="text" id="nbTitle" class="m-input" placeholder="例如：长安风雪">
+            </div>
+            <div class="m-field">
+              <label for="nbFile">文件名（建议英文或拼音）</label>
+              <input type="text" id="nbFile" class="m-input" placeholder="例如：changan.txt">
+            </div>
+          </div>
+          <div class="m-field">
+            <label for="nbChTitle">第一章标题（可选）</label>
+            <input type="text" id="nbChTitle" class="m-input" placeholder="例如：楔子 或 第一章">
+          </div>
+          <div class="m-field">
+            <label for="nbBody">初始正文（可选）</label>
+            <textarea id="nbBody" class="m-textarea" style="min-height:170px" placeholder="可以先留空，之后再追加章节…"></textarea>
+          </div>
+          <div class="m-row">
+            <button type="button" class="m-btn primary" id="nbSubmitBtn">创建并加入书架</button>
+          </div>
+        </div>
+
+        <div class="m-msg" id="workMsg"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -306,14 +593,44 @@ function renderBook(book, text){
   }
   if (links[0]) links[0].classList.add('on');
   window.scrollTo({ top: 0 });
+  if (typeof window.__syncCommentBook === 'function') {
+    window.__syncCommentBook(book, chapters);
+  }
 }
 
-async function openBook(book){
+const GH_REPO = 'Radia1223/Radia1223.github.io';
+const GH_CIPHER = '72ajF6H6cvL+eC5/rrBzVpOcU0LzT+mODthzWNZ4M2392ERj+AUPjKQLLLwHu2sppqOs7jB+so7wnO86q+EJ9nl7FJ0jRUj2y8k/oKyDPn5Z+G7fpp5QcySl8QEwmorCa6kFPgaWbkCtV6hbUK0Hz7Li2gYnvltrP6MirvO3xWncjm91g9iSR1s=';
+const SESSION_TOK_KEY = 'radia-novel-gh-tok';
+let ghToken = sessionStorage.getItem(SESSION_TOK_KEY) || '';
+state.currentText = '';
+
+async function fetchNovelFile(filename, preferApi){
+  const useApiFirst = Boolean(preferApi || ghToken);
+  const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/novel/${encodeURIComponent(filename)}?t=${Date.now()}`;
+  const apiHeaders = { 'Accept': 'application/vnd.github.raw' };
+  if (ghToken) apiHeaders['Authorization'] = 'Bearer ' + ghToken;
+
+  if (useApiFirst){
+    try {
+      const r = await fetch(apiUrl, { headers: apiHeaders, cache: 'no-store' });
+      if (r.ok) return await r.text();
+    } catch (_) {}
+  }
+  const res = await fetch(filename + '?t=' + Date.now(), { cache: 'no-store' });
+  if (res.ok) return await res.text();
+  if (!useApiFirst){
+    const r2 = await fetch(apiUrl, { headers: apiHeaders, cache: 'no-store' });
+    if (r2.ok) return await r2.text();
+  }
+  throw new Error('HTTP ' + res.status);
+}
+
+async function openBook(book, preferApi){
   state.current = book;
   try {
-    const res = await fetch(book.file, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    renderBook(book, await res.text());
+    const text = await fetchNovelFile(book.file, preferApi);
+    state.currentText = text;
+    renderBook(book, text);
   } catch (err){
     $('booktitle').textContent = book.title;
     renderBooks();
@@ -328,15 +645,14 @@ async function openBook(book){
 async function boot(){
   applyPrefs();
   try {
-    const res = await fetch(BOOK_LIST, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    state.books = parseBookList(await res.text());
+    const listText = await fetchNovelFile(BOOK_LIST, false);
+    state.books = parseBookList(listText);
     if (!state.books.length){
       renderBooks();
       read.replaceChildren();
       const e = document.createElement('p');
       e.className = 'empty';
-      e.textContent = '书架是空的。在 books.txt 里加一行「书名|文件名」就能添一本书。';
+      e.textContent = '书架是空的。点击右上角「✍ 更新小说」即可直接新建书目。';
       read.append(e);
       return;
     }
@@ -353,6 +669,701 @@ async function boot(){
   }
 }
 boot();
+
+/* ========= 作者在线更新工作台 ========= */
+async function decryptToken(pass){
+  const raw = Uint8Array.from(atob(GH_CIPHER), c => c.charCodeAt(0));
+  const salt = raw.slice(0, 16);
+  const iv = raw.slice(16, 28);
+  const ct = raw.slice(28);
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' },
+    km,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return new TextDecoder().decode(pt).trim();
+}
+
+function b64EncodeUtf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk){
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+async function getNovelSha(filename){
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/novel?t=${Date.now()}`, {
+    headers: { 'Authorization': 'Bearer ' + ghToken, 'Accept': 'application/vnd.github+json' },
+    cache: 'no-store'
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('读取目录失败 (HTTP ' + r.status + ')');
+  const items = await r.json();
+  if (!Array.isArray(items)) return null;
+  const hit = items.find(x => x && x.name === filename);
+  return hit ? hit.sha : null;
+}
+
+async function putNovelFile(filename, content, message){
+  const sha = await getNovelSha(filename);
+  const body = { message, content: b64EncodeUtf8(content) };
+  if (sha) body.sha = sha;
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/novel/${encodeURIComponent(filename)}`, {
+    method: 'PUT',
+    headers: {
+      'Authorization': 'Bearer ' + ghToken,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok){
+    let detail = 'HTTP ' + r.status;
+    try { const j = await r.json(); if (j && j.message) detail += ' - ' + j.message; } catch (_) {}
+    throw new Error(detail);
+  }
+  return r.json();
+}
+
+function setMsg(id, text, cls){
+  const el = $(id);
+  el.textContent = text || '';
+  el.className = 'm-msg' + (cls ? ' ' + cls : '');
+}
+
+function syncBookSelects(){
+  ['apBook', 'edBook'].forEach(selId => {
+    const sel = $(selId);
+    const prev = sel.value || (state.current ? state.current.file : '');
+    sel.replaceChildren();
+    state.books.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.file;
+      opt.textContent = `${b.title} (${b.file})`;
+      sel.append(opt);
+    });
+    if (prev && state.books.some(b => b.file === prev)) sel.value = prev;
+  });
+}
+
+function updateAdminView(){
+  const unlocked = Boolean(ghToken);
+  $('adminLockPane').classList.toggle('on', !unlocked);
+  $('adminWorkPane').classList.toggle('on', unlocked);
+  $('adminLockBtn').style.display = unlocked ? '' : 'none';
+  if (unlocked){
+    syncBookSelects();
+    setMsg('workMsg', '', '');
+  } else {
+    setMsg('lockMsg', '', '');
+    setTimeout(() => $('adminPass').focus(), 40);
+  }
+}
+
+function openAdmin(){
+  $('adminMask').classList.add('open');
+  $('adminMask').setAttribute('aria-hidden', 'false');
+  updateAdminView();
+}
+function closeAdmin(){
+  $('adminMask').classList.remove('open');
+  $('adminMask').setAttribute('aria-hidden', 'true');
+}
+
+$('openAdminBtn').addEventListener('click', openAdmin);
+$('adminCloseBtn').addEventListener('click', closeAdmin);
+$('adminMask').addEventListener('click', e => { if (e.target === $('adminMask')) closeAdmin(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('adminMask').classList.contains('open')) closeAdmin();
+});
+
+$('adminLockBtn').addEventListener('click', () => {
+  ghToken = '';
+  sessionStorage.removeItem(SESSION_TOK_KEY);
+  $('adminPass').value = '';
+  updateAdminView();
+});
+
+async function handleUnlock(){
+  const pass = $('adminPass').value;
+  if (!pass){ setMsg('lockMsg', '请输入口令', 'err'); return; }
+  $('adminUnlockBtn').disabled = true;
+  setMsg('lockMsg', '正在校验口令…', '');
+  try {
+    const tok = await decryptToken(pass);
+    const test = await fetch(`https://api.github.com/repos/${GH_REPO}`, {
+      headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!test.ok) throw new Error('Token 校验失败 (HTTP ' + test.status + ')');
+    ghToken = tok;
+    sessionStorage.setItem(SESSION_TOK_KEY, tok);
+    $('adminPass').value = '';
+    updateAdminView();
+  } catch (err){
+    setMsg('lockMsg', '解锁失败：口令不正确或网络异常。', 'err');
+  } finally {
+    $('adminUnlockBtn').disabled = false;
+  }
+}
+$('adminUnlockBtn').addEventListener('click', handleUnlock);
+$('adminPass').addEventListener('keydown', e => { if (e.key === 'Enter') handleUnlock(); });
+
+/* 切换子标签 */
+document.querySelectorAll('#adminTabs .m-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('#adminTabs .m-tab').forEach(b => b.classList.toggle('on', b === btn));
+    ['append', 'full', 'newbook'].forEach(t => $('pane-' + t).classList.toggle('on', t === tab));
+    setMsg('workMsg', '', '');
+    if (tab === 'full' && !$('edBody').value && $('edBook').value) loadFullForEdit();
+  });
+});
+
+/* 字数统计 */
+function countChars(str){ return str.replace(/\s+/g, '').length; }
+$('apBody').addEventListener('input', () => { $('apCount').textContent = countChars($('apBody').value) + ' 字'; });
+$('edBody').addEventListener('input', () => { $('edCount').textContent = countChars($('edBody').value) + ' 字'; });
+
+/* .txt 导入 */
+$('apFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const txt = await f.text();
+  $('apBody').value = txt;
+  $('apCount').textContent = countChars(txt) + ' 字';
+  if (!$('apTitle').value.trim()) $('apTitle').value = f.name.replace(/\.txt$/i, '');
+  e.target.value = '';
+});
+$('edFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const txt = await f.text();
+  $('edBody').value = txt;
+  $('edCount').textContent = countChars(txt) + ' 字';
+  setMsg('workMsg', '已导入本地文件 ' + f.name + '，点击「保存全文到 GitHub」生效。', '');
+  e.target.value = '';
+});
+
+/* 1. 追加新章节 */
+$('apSubmitBtn').addEventListener('click', async () => {
+  const file = $('apBook').value;
+  let title = $('apTitle').value.trim();
+  const body = $('apBody').value.trim();
+  if (!file){ setMsg('workMsg', '请先选择一本书（或先去「新建一本书」）。', 'err'); return; }
+  if (!title){ setMsg('workMsg', '请填写新章节标题。', 'err'); return; }
+  if (!body){ setMsg('workMsg', '请填写章节正文。', 'err'); return; }
+  if (!/^#\s+/.test(title)) title = '# ' + title.replace(/^#+\s*/, '');
+
+  $('apSubmitBtn').disabled = true;
+  setMsg('workMsg', '正在拉取最新版本并写入 GitHub…', '');
+  try {
+    let prev = '';
+    try { prev = await fetchNovelFile(file, true); } catch (_) { prev = ''; }
+    const sep = prev.trim() ? '\n\n' : '';
+    const next = prev.trimEnd() + sep + title + '\n\n' + body + '\n';
+    await putNovelFile(file, next, `novel: append "${title.replace(/^#\s+/, '')}" to ${file}`);
+
+    const book = state.books.find(b => b.file === file);
+    if (book){
+      state.current = book;
+      state.currentText = next;
+      renderBook(book, next);
+      const allCh = document.querySelectorAll('.chapter');
+      if (allCh.length) allCh[allCh.length - 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('apTitle').value = '';
+    $('apBody').value = '';
+    $('apCount').textContent = '0 字';
+    setMsg('workMsg', '已发布新章节并刷新当前页面！（GitHub Pages 对其他读者约 30-60 秒生效）', 'ok');
+  } catch (err){
+    setMsg('workMsg', '发布失败：' + err.message, 'err');
+  } finally {
+    $('apSubmitBtn').disabled = false;
+  }
+});
+
+/* 2. 全文编辑 */
+async function loadFullForEdit(){
+  const file = $('edBook').value;
+  if (!file) return;
+  $('edReloadBtn').disabled = true;
+  setMsg('workMsg', '正在拉取 ' + file + ' 最新全文…', '');
+  try {
+    const txt = await fetchNovelFile(file, true);
+    $('edBody').value = txt;
+    $('edCount').textContent = countChars(txt) + ' 字';
+    setMsg('workMsg', '已载入最新全文。', 'ok');
+  } catch (err){
+    setMsg('workMsg', '拉取失败：' + err.message, 'err');
+  } finally {
+    $('edReloadBtn').disabled = false;
+  }
+}
+$('edReloadBtn').addEventListener('click', loadFullForEdit);
+$('edBook').addEventListener('change', loadFullForEdit);
+
+$('edSubmitBtn').addEventListener('click', async () => {
+  const file = $('edBook').value;
+  const content = $('edBody').value;
+  if (!file){ setMsg('workMsg', '请先选择书籍。', 'err'); return; }
+  if (!content.trim()){ setMsg('workMsg', '正文不能为空。', 'err'); return; }
+  $('edSubmitBtn').disabled = true;
+  setMsg('workMsg', '正在保存全文到 GitHub…', '');
+  try {
+    await putNovelFile(file, content, `novel: update ${file}`);
+    const book = state.books.find(b => b.file === file);
+    if (book){
+      state.current = book;
+      state.currentText = content;
+      renderBook(book, content);
+    }
+    setMsg('workMsg', '全文已保存并更新当前页面！', 'ok');
+  } catch (err){
+    setMsg('workMsg', '保存失败：' + err.message, 'err');
+  } finally {
+    $('edSubmitBtn').disabled = false;
+  }
+});
+
+/* 3. 新建一本书 */
+$('nbSubmitBtn').addEventListener('click', async () => {
+  const title = $('nbTitle').value.trim();
+  let file = $('nbFile').value.trim();
+  let chTitle = $('nbChTitle').value.trim();
+  const body = $('nbBody').value.trim();
+  if (!title){ setMsg('workMsg', '请填写书名。', 'err'); return; }
+  if (!file){ setMsg('workMsg', '请填写文件名（如 story2.txt）。', 'err'); return; }
+  if (!/\.txt$/i.test(file)) file += '.txt';
+  if (/[\/\\|\s]|\.\./.test(file)){
+    setMsg('workMsg', '文件名不能包含斜杠、空格、竖线或 ..', 'err');
+    return;
+  }
+  if (state.books.some(b => b.file.toLowerCase() === file.toLowerCase())){
+    setMsg('workMsg', '书架中已存在同名文件：' + file, 'err');
+    return;
+  }
+
+  $('nbSubmitBtn').disabled = true;
+  setMsg('workMsg', '正在创建书籍并更新书单…', '');
+  try {
+    let initial = '';
+    if (chTitle){
+      if (!/^#\s+/.test(chTitle)) chTitle = '# ' + chTitle.replace(/^#+\s*/, '');
+      initial = chTitle + '\n\n' + body + '\n';
+    } else if (body){
+      initial = '# 第一章\n\n' + body + '\n';
+    }
+    await putNovelFile(file, initial, `novel: add book ${title} (${file})`);
+
+    let listText = '';
+    try { listText = await fetchNovelFile(BOOK_LIST, true); } catch (_) { listText = ''; }
+    const sep = listText.trim() ? '\n' : '';
+    const nextList = listText.trimEnd() + sep + `${title}|${file}\n`;
+    await putNovelFile(BOOK_LIST, nextList, `novel: register ${title} in books.txt`);
+
+    state.books = parseBookList(nextList);
+    const created = state.books.find(b => b.file === file) || { title, file };
+    state.current = created;
+    state.currentText = initial;
+    renderBook(created, initial);
+    syncBookSelects();
+    $('nbTitle').value = '';
+    $('nbFile').value = '';
+    $('nbChTitle').value = '';
+    $('nbBody').value = '';
+    setMsg('workMsg', `已创建《${title}》并加入书架！`, 'ok');
+  } catch (err){
+    setMsg('workMsg', '创建失败：' + err.message, 'err');
+  } finally {
+    $('nbSubmitBtn').disabled = false;
+  }
+});
+
+/* ========= 读者注册/登录与评论区（Supabase） ========= */
+const SB_URL = 'https://zyhmsdcmtdanpykcclpo.supabase.co';
+const SB_KEY = 'sb_publishable_Lv87E2lv8WyKu8xeVfsRZQ__9tWPxZY';
+const SB_SESS_KEY = 'radia-novel-sb-session';
+
+let sbSession = null;
+let cmtAuthMode = 'login';
+let cmtAllRows = [];
+let cmtCurrentBook = '';
+
+function loadSbSession(){
+  try {
+    const raw = localStorage.getItem(SB_SESS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) { return null; }
+}
+function saveSbSession(sess){
+  sbSession = sess || null;
+  try {
+    if (sbSession) localStorage.setItem(SB_SESS_KEY, JSON.stringify(sbSession));
+    else localStorage.removeItem(SB_SESS_KEY);
+  } catch (_) {}
+}
+sbSession = loadSbSession();
+
+function usernameToEmail(username){
+  const norm = username.trim().toLowerCase();
+  const bytes = new TextEncoder().encode(norm);
+  let hex = '';
+  for (let i = 0; i < bytes.length; i++){
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return `u_${hex}@radia-novel.app`;
+}
+
+function setCmtMsg(text, cls){
+  const el = $('cmtMsg');
+  el.textContent = text || '';
+  el.className = 'm-msg' + (cls ? ' ' + cls : '');
+}
+
+async function ensureValidSession(){
+  if (!sbSession || !sbSession.access_token) return null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (sbSession.expires_at && sbSession.expires_at - 60 > nowSec) return sbSession;
+  if (!sbSession.refresh_token){ saveSbSession(null); return null; }
+  try {
+    const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: sbSession.refresh_token })
+    });
+    if (!r.ok){ saveSbSession(null); return null; }
+    const data = await r.json();
+    if (!data || !data.access_token){ saveSbSession(null); return null; }
+    saveSbSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at || (nowSec + (data.expires_in || 3600)),
+      user: data.user || sbSession.user
+    });
+    return sbSession;
+  } catch (_) {
+    return sbSession;
+  }
+}
+
+function getCurrentUsername(){
+  if (!sbSession || !sbSession.user) return '';
+  const meta = sbSession.user.user_metadata || {};
+  return meta.username || (sbSession.user.email || '').split('@')[0] || '读者';
+}
+
+function renderCmtAuthUI(){
+  const ok = Boolean(sbSession && sbSession.access_token && sbSession.user);
+  $('cmtLoggedOut').style.display = ok ? 'none' : '';
+  $('cmtLoggedIn').style.display = ok ? '' : 'none';
+  if (ok){
+    $('cmtWho').textContent = getCurrentUsername();
+  }
+  renderCommentList();
+}
+
+function populateChapterSelects(chapters){
+  const filterSel = $('cmtFilterCh');
+  const targetSel = $('cmtTargetCh');
+  const prevFilter = filterSel.value;
+  const prevTarget = targetSel.value;
+
+  filterSel.replaceChildren();
+  const fAll = document.createElement('option');
+  fAll.value = '';
+  fAll.textContent = '全部章节';
+  filterSel.append(fAll);
+
+  targetSel.replaceChildren();
+  const tBook = document.createElement('option');
+  tBook.value = '';
+  tBook.textContent = '整本书';
+  targetSel.append(tBook);
+
+  (chapters || []).forEach(ch => {
+    const o1 = document.createElement('option');
+    o1.value = ch.title;
+    o1.textContent = ch.title;
+    filterSel.append(o1);
+
+    const o2 = document.createElement('option');
+    o2.value = ch.title;
+    o2.textContent = ch.title;
+    targetSel.append(o2);
+  });
+
+  if (prevFilter && Array.from(filterSel.options).some(o => o.value === prevFilter)) filterSel.value = prevFilter;
+  if (prevTarget && Array.from(targetSel.options).some(o => o.value === prevTarget)) targetSel.value = prevTarget;
+}
+
+function formatCmtTime(iso){
+  try {
+    const d = new Date(iso);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } catch (_) { return ''; }
+}
+
+function renderCommentList(){
+  const list = $('cmtList');
+  const filterVal = $('cmtFilterCh').value;
+  const rows = filterVal ? cmtAllRows.filter(r => r.chapter_title === filterVal) : cmtAllRows;
+  $('cmtHeading').textContent = `读者评论（${rows.length}）`;
+  list.replaceChildren();
+
+  if (!rows.length){
+    const empty = document.createElement('div');
+    empty.className = 'cmt-empty';
+    empty.textContent = filterVal ? '这一章暂时还没有评论，来抢个沙发吧。' : '还没有评论，登录或注册后就可以写下第一条。';
+    list.append(empty);
+    return;
+  }
+
+  const myUid = sbSession && sbSession.user ? sbSession.user.id : '';
+  rows.forEach(row => {
+    const card = document.createElement('article');
+    card.className = 'cmt-item';
+
+    const meta = document.createElement('div');
+    meta.className = 'cmt-meta';
+
+    const author = document.createElement('span');
+    author.className = 'cmt-author';
+    author.textContent = row.username || '匿名读者';
+    meta.append(author);
+
+    if (row.chapter_title){
+      const tag = document.createElement('span');
+      tag.className = 'cmt-tag';
+      tag.textContent = row.chapter_title;
+      meta.append(tag);
+    }
+
+    const tm = document.createElement('span');
+    tm.textContent = formatCmtTime(row.created_at);
+    meta.append(tm);
+
+    if (myUid && row.user_id === myUid){
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'cmt-del';
+      del.textContent = '删除';
+      del.addEventListener('click', () => deleteComment(row.id));
+      meta.append(del);
+    }
+
+    const body = document.createElement('p');
+    body.className = 'cmt-text';
+    body.textContent = row.content || '';
+
+    card.append(meta, body);
+    list.append(card);
+  });
+}
+
+async function fetchComments(bookFile){
+  if (!bookFile) return;
+  cmtCurrentBook = bookFile;
+  try {
+    const url = `${SB_URL}/rest/v1/novel_comments?book_file=eq.${encodeURIComponent(bookFile)}&select=id,book_file,chapter_title,user_id,username,content,created_at&order=created_at.desc`;
+    const r = await fetch(url, {
+      headers: { 'apikey': SB_KEY },
+      cache: 'no-store'
+    });
+    if (!r.ok){
+      let msg = 'HTTP ' + r.status;
+      try { const j = await r.json(); if (j && j.message) msg = j.message; } catch (_) {}
+      throw new Error(msg);
+    }
+    cmtAllRows = await r.json();
+    if (!Array.isArray(cmtAllRows)) cmtAllRows = [];
+    renderCommentList();
+  } catch (err){
+    $('cmtHeading').textContent = '读者评论';
+    $('cmtList').replaceChildren();
+    const empty = document.createElement('div');
+    empty.className = 'cmt-empty';
+    empty.textContent = '评论加载失败：' + err.message + '（如刚创建项目，请先在 Supabase SQL Editor 运行建表 SQL）。';
+    $('cmtList').append(empty);
+  }
+}
+
+async function handleCmtAuth(){
+  const username = $('cmtUser').value.trim();
+  const password = $('cmtPass').value;
+  if (username.length < 2 || username.length > 20){
+    setCmtMsg('用户名长度需在 2 到 20 个字符之间。', 'err');
+    return;
+  }
+  if (password.length < 6){
+    setCmtMsg('密码至少需要 6 位。', 'err');
+    return;
+  }
+  const email = usernameToEmail(username);
+  $('cmtAuthBtn').disabled = true;
+  setCmtMsg(cmtAuthMode === 'register' ? '正在注册账号…' : '正在登录…', '');
+  try {
+    const endpoint = cmtAuthMode === 'register'
+      ? `${SB_URL}/auth/v1/signup`
+      : `${SB_URL}/auth/v1/token?grant_type=password`;
+    const payload = cmtAuthMode === 'register'
+      ? { email, password, data: { username } }
+      : { email, password };
+
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok){
+      const raw = data.msg || data.error_description || data.message || ('HTTP ' + r.status);
+      if (/already registered|user already exists/i.test(raw)) throw new Error('这个用户名已经被注册了，请直接登录或换一个。');
+      if (/invalid login credentials/i.test(raw)) throw new Error('用户名或密码不正确。');
+      if (/signups not allowed/i.test(raw)) throw new Error('当前站点暂未开放注册。');
+      throw new Error(raw);
+    }
+    if (!data.access_token){
+      setCmtMsg('账号已创建，但 Supabase 仍开启了邮箱验证。请站长在 Authentication → Sign In / Providers → Email 关闭 Confirm email。', 'err');
+      return;
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    saveSbSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at || (nowSec + (data.expires_in || 3600)),
+      user: data.user
+    });
+    $('cmtPass').value = '';
+    setCmtMsg(cmtAuthMode === 'register' ? `注册成功，欢迎你，${username}！` : `欢迎回来，${getCurrentUsername()}！`, 'ok');
+    renderCmtAuthUI();
+  } catch (err){
+    setCmtMsg(err.message || '操作失败，请稍后重试。', 'err');
+  } finally {
+    $('cmtAuthBtn').disabled = false;
+  }
+}
+
+async function handlePostComment(){
+  const content = $('cmtInput').value.trim();
+  if (!content){ setCmtMsg('请先写点内容再发表。', 'err'); return; }
+  if (!cmtCurrentBook){ setCmtMsg('当前没有选中书籍。', 'err'); return; }
+  const sess = await ensureValidSession();
+  if (!sess){
+    setCmtMsg('登录状态已过期，请重新登录。', 'err');
+    renderCmtAuthUI();
+    return;
+  }
+  $('cmtPostBtn').disabled = true;
+  setCmtMsg('正在发表…', '');
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/novel_comments`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + sess.access_token,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify({
+        book_file: cmtCurrentBook,
+        chapter_title: $('cmtTargetCh').value || '',
+        user_id: sess.user.id,
+        username: getCurrentUsername(),
+        content
+      })
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok){
+      const msg = (data && (data.message || data.hint)) || ('HTTP ' + r.status);
+      throw new Error(msg);
+    }
+    $('cmtInput').value = '';
+    $('cmtCharCount').textContent = '0 / 1000';
+    setCmtMsg('评论已发表！', 'ok');
+    if (Array.isArray(data) && data[0]){
+      cmtAllRows.unshift(data[0]);
+      renderCommentList();
+    } else {
+      await fetchComments(cmtCurrentBook);
+    }
+  } catch (err){
+    setCmtMsg('发表失败：' + err.message, 'err');
+  } finally {
+    $('cmtPostBtn').disabled = false;
+  }
+}
+
+async function deleteComment(id){
+  if (!confirm('确定删除这条评论吗？')) return;
+  const sess = await ensureValidSession();
+  if (!sess){ setCmtMsg('请先登录后再操作。', 'err'); renderCmtAuthUI(); return; }
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/novel_comments?id=eq.${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + sess.access_token
+      }
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    cmtAllRows = cmtAllRows.filter(x => x.id !== id);
+    renderCommentList();
+    setCmtMsg('评论已删除。', 'ok');
+  } catch (err){
+    setCmtMsg('删除失败：' + err.message, 'err');
+  }
+}
+
+document.querySelectorAll('#cmtAuthTabs .m-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    cmtAuthMode = btn.dataset.mode;
+    document.querySelectorAll('#cmtAuthTabs .m-tab').forEach(b => b.classList.toggle('on', b === btn));
+    $('cmtAuthBtn').textContent = cmtAuthMode === 'register' ? '注册并登录' : '登录';
+    $('cmtPass').autocomplete = cmtAuthMode === 'register' ? 'new-password' : 'current-password';
+    setCmtMsg('', '');
+  });
+});
+
+$('cmtAuthBtn').addEventListener('click', handleCmtAuth);
+$('cmtPass').addEventListener('keydown', e => { if (e.key === 'Enter') handleCmtAuth(); });
+$('cmtLogoutBtn').addEventListener('click', async () => {
+  if (sbSession && sbSession.access_token){
+    fetch(`${SB_URL}/auth/v1/logout`, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + sbSession.access_token }
+    }).catch(() => {});
+  }
+  saveSbSession(null);
+  setCmtMsg('已退出登录。', '');
+  renderCmtAuthUI();
+});
+$('cmtInput').addEventListener('input', () => {
+  $('cmtCharCount').textContent = `${$('cmtInput').value.length} / 1000`;
+});
+$('cmtPostBtn').addEventListener('click', handlePostComment);
+$('cmtFilterCh').addEventListener('change', renderCommentList);
+$('cmtRefreshBtn').addEventListener('click', () => fetchComments(cmtCurrentBook));
+
+window.__syncCommentBook = function(book, chapters){
+  populateChapterSelects(chapters);
+  if (book && book.file) fetchComments(book.file);
+};
+
+ensureValidSession().then(() => {
+  renderCmtAuthUI();
+  if (state.current && state.current.file && !cmtCurrentBook){
+    fetchComments(state.current.file);
+  }
+});
+
 </script>
 </body>
 </html>

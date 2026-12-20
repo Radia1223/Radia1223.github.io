@@ -415,6 +415,9 @@ function closeWindow(){
 }
 
 node('#shut').addEventListener('click', closeWindow);
+window.addEventListener('message', event => {
+  if (event.data && event.data.type === 'hw-close' && state.windowOpen) closeWindow();
+});
 ui.viewer.addEventListener('click', event => { if (event.target === ui.viewer) closeWindow(); });
 
 /* 主站持有焦点时按 Ctrl+V：把剪贴板图片转交给站内上传窗口 */
