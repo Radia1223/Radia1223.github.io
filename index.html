@@ -152,6 +152,70 @@ kbd{
   .caret{animation:none}
   .intro{transition:none}
 }
+
+/* 站点在线管理按钮与弹窗 */
+.keys .manage-btn{
+  appearance:none;background:transparent;border:0;padding:0;
+  color:var(--ink-faint);font:inherit;cursor:pointer;
+}
+.keys .manage-btn:hover{color:var(--seal)}
+.ed-mask{
+  position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;
+  padding:14px;background:rgba(30,25,18,.5);backdrop-filter:blur(2px);
+}
+.ed-mask.open{display:flex}
+.ed-box{
+  width:min(820px,100%);max-height:90dvh;display:flex;flex-direction:column;
+  background:var(--paper-lit);color:var(--ink);border:1px solid var(--rule);
+  border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden;
+  font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+}
+.ed-hd{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:var(--paper);border-bottom:1px solid var(--rule);
+}
+.ed-hd h3{margin:0;font-family:var(--kai);font-weight:400;font-size:19px;margin-right:auto}
+.ed-bd{padding:14px 16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.ed-btn{
+  appearance:none;background:transparent;border:1px solid var(--rule);color:var(--ink-soft);
+  font:12.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;padding:7px 12px;border-radius:2px;cursor:pointer;
+}
+.ed-btn:hover{border-color:var(--seal);color:var(--seal)}
+.ed-btn.primary{background:var(--seal);border-color:var(--seal);color:#fffdf9}
+.ed-btn.primary:hover{opacity:.92;color:#fffdf9}
+.ed-btn:disabled{opacity:.5;cursor:not-allowed}
+.ed-input,.ed-select,.ed-ta{
+  width:100%;padding:7px 9px;border:1px solid var(--rule);border-radius:2px;
+  background:var(--paper);color:var(--ink);font:13px/1.55 "PingFang SC","Microsoft YaHei",sans-serif;outline:none;
+}
+.ed-input:focus,.ed-select:focus,.ed-ta:focus{border-color:var(--seal)}
+.ed-ta{min-height:76px;resize:vertical}
+.ed-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ed-msg{font-size:12.5px;min-height:1.2em;color:var(--ink-soft)}
+.ed-msg.err{color:var(--seal)}
+.ed-msg.ok{color:#2e6f40}
+.ed-split{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:start}
+.ed-ch-list{display:flex;flex-direction:column;gap:6px}
+.ed-ch-item{
+  display:flex;align-items:center;gap:4px;padding:6px 8px;border:1px solid var(--rule);
+  border-radius:2px;background:var(--paper);cursor:pointer;font-size:13px;
+}
+.ed-ch-item.on{border-color:var(--seal);box-shadow:inset 2px 0 0 var(--seal)}
+.ed-ch-item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-ch-item button{
+  appearance:none;background:transparent;border:0;color:var(--ink-faint);cursor:pointer;
+  padding:2px 4px;font-size:11px;
+}
+.ed-ch-item button:hover{color:var(--seal)}
+.ed-card{
+  border:1px solid var(--rule);border-radius:2px;background:var(--paper);
+  padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;
+}
+.ed-lbl{font-size:11.5px;color:var(--ink-faint);margin-bottom:2px;display:block}
+@media (max-width:720px){
+  .ed-split{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -178,6 +242,7 @@ kbd{
     <span><kbd>↵</kbd> 打开</span>
     <span><kbd>esc</kbd> 返回</span>
     <span class="tally" id="tally"></span>
+    <button type="button" class="manage-btn" id="openSiteEdBtn" title="在线编辑主页链接与内容">[ ✍ 管理 ]</button>
   </footer>
 </main>
 
@@ -192,81 +257,135 @@ kbd{
   </div>
 </div>
 
+
+<div class="ed-mask" id="edMask" aria-hidden="true">
+  <div class="ed-box" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <div class="ed-hd">
+      <h3 id="edTitle">站点目录与链接管理</h3>
+      <button type="button" class="ed-btn" id="edLockBtn" style="display:none">锁定</button>
+      <button type="button" class="ed-btn" id="edCloseBtn">关闭</button>
+    </div>
+    <div class="ed-bd">
+      <div id="edLockPane">
+        <p style="margin:0 0 10px;font-size:13px;color:var(--ink-soft)">输入作者口令解锁后，即可直接增删改主页上的分类、外链和「关于」文字，保存后自动同步到 GitHub（site.json）。</p>
+        <div class="ed-row">
+          <input type="password" id="edPass" class="ed-input" style="max-width:260px" placeholder="输入作者口令…" autocomplete="current-password">
+          <button type="button" class="ed-btn primary" id="edUnlockBtn">解锁</button>
+        </div>
+        <div class="ed-msg" id="edLockMsg" style="margin-top:8px"></div>
+      </div>
+
+      <div id="edWorkPane" style="display:none">
+        <div class="ed-split">
+          <div>
+            <div class="ed-row" style="margin-bottom:8px">
+              <strong style="font-size:13px;margin-right:auto">分类列表</strong>
+              <button type="button" class="ed-btn" id="edAddChBtn">+ 分类</button>
+            </div>
+            <div class="ed-ch-list" id="edChList"></div>
+          </div>
+          <div id="edChDetail"></div>
+        </div>
+        <div class="ed-row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)">
+          <button type="button" class="ed-btn primary" id="edSaveBtn">保存到 GitHub</button>
+          <span class="ed-msg" id="edWorkMsg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 /* 站点内容：改站里的东西只改这里 */
-const SITE = {
-  chapters: [
+const DEFAULT_SITE = {
+  "chapters": [
     {
-      caption: '学校',
-      entries: [
+      "caption": "学校",
+      "entries": [
         {
-          caption: '查看作业',
-          kind: 'viewer',
-          summary: '最新一张作业截图，附上传时间',
-          target: 'school/view.html'
+          "caption": "查看作业",
+          "kind": "viewer",
+          "summary": "最新一张作业截图，附上传时间",
+          "target": "school/view.html"
         },
         {
-          caption: '上传作业',
-          kind: 'viewer',
-          summary: '站内窗口上传，支持 Ctrl+V 直接贴截图',
-          target: 'school/upload.html'
+          "caption": "上传作业",
+          "kind": "viewer",
+          "summary": "站内窗口上传，支持 Ctrl+V 直接贴截图",
+          "target": "school/upload.html"
         }
       ]
     },
     {
-      caption: '学习',
-      entries: [
+      "caption": "学习",
+      "entries": [
         {
-          caption: '单词',
-          kind: 'outside',
-          summary: '单词听写 · 词形短语拓展 · 记忆曲线',
-          target: 'words/index.html'
+          "caption": "单词",
+          "kind": "outside",
+          "summary": "单词听写 · 词形短语拓展 · 记忆曲线",
+          "target": "words/index.html"
+        },
+        {
+          "caption": "闪卡复习",
+          "kind": "outside",
+          "summary": "Skola 风格主动默写 · 差异对比 · FSRS 间隔重复",
+          "target": "cards/index.html"
         }
       ]
     },
     {
-      caption: '网盘',
-      entries: [
+      "caption": "网盘",
+      "entries": [
         {
-          caption: '个人网盘',
-          kind: 'outside',
-          summary: '小文件云盘 · 文件夹分类 · 拖拽/粘贴上传 · 在线预览',
-          target: 'drive/index.html'
+          "caption": "个人网盘",
+          "kind": "outside",
+          "summary": "小文件云盘 · 文件夹分类 · 拖拽/粘贴上传 · 在线预览",
+          "target": "drive/index.html"
         }
       ]
     },
     {
-      caption: '关于',
-      entries: [
-        { caption: '我是谁', kind: 'note', paragraphs: [] },
-        { caption: '现在', kind: 'note', paragraphs: [] }
+      "caption": "关于",
+      "entries": [
+        {
+          "caption": "我是谁",
+          "kind": "note",
+          "paragraphs": []
+        },
+        {
+          "caption": "现在",
+          "kind": "note",
+          "paragraphs": []
+        }
       ]
     },
     {
-      caption: '链接',
-      entries: [
+      "caption": "链接",
+      "folded": true,
+      "entries": [
         {
-          caption: '小说',
-          kind: 'outside',
-          summary: '目录 · 字号 · 背景可调',
-          target: 'novel/index.html'
+          "caption": "小说",
+          "kind": "outside",
+          "summary": "目录 · 字号 · 背景可调 · 读者评论",
+          "target": "novel/index.html"
         },
         {
-          caption: 'bilibili',
-          kind: 'outside',
-          summary: '我的 B 站主页',
-          target: 'https://space.bilibili.com/2094854137'
+          "caption": "bilibili",
+          "kind": "outside",
+          "summary": "我的 B 站主页",
+          "target": "https://space.bilibili.com/2094854137"
         },
         {
-          caption: 'github',
-          kind: 'outside',
-          summary: 'github.com/Radia1223',
-          target: 'https://github.com/Radia1223'
+          "caption": "github",
+          "kind": "outside",
+          "summary": "github.com/Radia1223",
+          "target": "https://github.com/Radia1223"
         }
       ]
     }
   ]
 };
+let SITE = JSON.parse(JSON.stringify(DEFAULT_SITE));
 
 const node = selector => document.querySelector(selector);
 const ui = {
@@ -486,6 +605,10 @@ document.addEventListener('pointerdown', () => { if (booting) dismissBoot(); }, 
 /* 键盘 */
 document.addEventListener('keydown', event => {
   if (booting){ dismissBoot(); return; }
+  if (state.editorOpen){
+    if (event.key === 'Escape'){ event.preventDefault(); closeSiteEditor(); }
+    return;
+  }
   if (state.windowOpen){
     if (event.key === 'Escape'){ event.preventDefault(); closeWindow(); }
     return;
@@ -535,6 +658,354 @@ ui.nav.addEventListener('click', event => {
 drawNavigation();
 bootTick();
 ui.shell.focus({ preventScroll: true });
+
+/* ========= 动态加载 site.json + 在线可视化管理 ========= */
+const GH_REPO = 'Radia1223/Radia1223.github.io';
+const GH_CIPHER = '72ajF6H6cvL+eC5/rrBzVpOcU0LzT+mODthzWNZ4M2392ERj+AUPjKQLLLwHu2sppqOs7jB+so7wnO86q+EJ9nl7FJ0jRUj2y8k/oKyDPn5Z+G7fpp5QcySl8QEwmorCa6kFPgaWbkCtV6hbUK0Hz7Li2gYnvltrP6MirvO3xWncjm91g9iSR1s=';
+const SITE_TOK_KEY = 'radia-site-gh-tok';
+let siteGhToken = sessionStorage.getItem(SITE_TOK_KEY) || '';
+state.editorOpen = false;
+let draftSite = null;
+let edSelectedCi = 0;
+
+function applySiteData(data){
+  if (!data || !Array.isArray(data.chapters)) return;
+  SITE = data;
+  state.folded = new Set();
+  SITE.chapters.forEach((ch, ci) => { if (ch.folded) state.folded.add(ci); });
+  drawNavigation();
+}
+
+async function fetchRemoteSite(){
+  const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/site.json?t=${Date.now()}`;
+  const headers = { 'Accept': 'application/vnd.github.raw' };
+  if (siteGhToken) headers['Authorization'] = 'Bearer ' + siteGhToken;
+  if (siteGhToken){
+    try {
+      const r = await fetch(apiUrl, { headers, cache: 'no-store' });
+      if (r.ok){ applySiteData(await r.json()); return; }
+    } catch (_) {}
+  }
+  try {
+    const r = await fetch('site.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok){ applySiteData(await r.json()); return; }
+  } catch (_) {}
+}
+fetchRemoteSite();
+
+async function decryptSiteToken(pass){
+  const raw = Uint8Array.from(atob(GH_CIPHER), c => c.charCodeAt(0));
+  const salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return new TextDecoder().decode(pt).trim();
+}
+function b64SiteUtf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+function setEdMsg(id, text, cls){
+  const el = node('#' + id);
+  el.textContent = text || '';
+  el.className = 'ed-msg' + (cls ? ' ' + cls : '');
+}
+
+function openSiteEditor(){
+  state.editorOpen = true;
+  node('#edMask').classList.add('open');
+  node('#edMask').setAttribute('aria-hidden', 'false');
+  draftSite = JSON.parse(JSON.stringify(SITE));
+  edSelectedCi = 0;
+  updateEdPane();
+}
+function closeSiteEditor(){
+  state.editorOpen = false;
+  node('#edMask').classList.remove('open');
+  node('#edMask').setAttribute('aria-hidden', 'true');
+  ui.shell.focus({ preventScroll: true });
+}
+
+function updateEdPane(){
+  const ok = Boolean(siteGhToken);
+  node('#edLockPane').style.display = ok ? 'none' : '';
+  node('#edWorkPane').style.display = ok ? '' : 'none';
+  node('#edLockBtn').style.display = ok ? '' : 'none';
+  if (ok){
+    setEdMsg('edWorkMsg', '', '');
+    renderEditorUI();
+  } else {
+    setEdMsg('edLockMsg', '', '');
+    setTimeout(() => node('#edPass').focus(), 30);
+  }
+}
+
+function renderEditorUI(){
+  const list = node('#edChList');
+  list.replaceChildren();
+  if (!draftSite.chapters.length){
+    draftSite.chapters.push({ caption: '新分类', entries: [] });
+  }
+  edSelectedCi = Math.max(0, Math.min(edSelectedCi, draftSite.chapters.length - 1));
+
+  draftSite.chapters.forEach((ch, ci) => {
+    const item = document.createElement('div');
+    item.className = 'ed-ch-item' + (ci === edSelectedCi ? ' on' : '');
+    const sp = document.createElement('span');
+    sp.textContent = `${ch.caption} (${ch.entries.length})`;
+    item.append(sp);
+
+    const up = document.createElement('button');
+    up.type = 'button'; up.textContent = '↑'; up.title = '上移';
+    up.addEventListener('click', e => {
+      e.stopPropagation();
+      if (ci === 0) return;
+      const t = draftSite.chapters[ci - 1];
+      draftSite.chapters[ci - 1] = draftSite.chapters[ci];
+      draftSite.chapters[ci] = t;
+      edSelectedCi = ci - 1;
+      renderEditorUI();
+    });
+    const dn = document.createElement('button');
+    dn.type = 'button'; dn.textContent = '↓'; dn.title = '下移';
+    dn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (ci >= draftSite.chapters.length - 1) return;
+      const t = draftSite.chapters[ci + 1];
+      draftSite.chapters[ci + 1] = draftSite.chapters[ci];
+      draftSite.chapters[ci] = t;
+      edSelectedCi = ci + 1;
+      renderEditorUI();
+    });
+    const del = document.createElement('button');
+    del.type = 'button'; del.textContent = '✕'; del.title = '删除分类';
+    del.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!confirm(`确定删除分类「${ch.caption}」及其下所有条目吗？`)) return;
+      draftSite.chapters.splice(ci, 1);
+      edSelectedCi = Math.max(0, ci - 1);
+      renderEditorUI();
+    });
+    item.append(up, dn, del);
+    item.addEventListener('click', () => { edSelectedCi = ci; renderEditorUI(); });
+    list.append(item);
+  });
+
+  const detail = node('#edChDetail');
+  detail.replaceChildren();
+  const ch = draftSite.chapters[edSelectedCi];
+
+  const chHead = document.createElement('div');
+  chHead.className = 'ed-card';
+  chHead.innerHTML = `
+    <div class="ed-row">
+      <div style="flex:1;min-width:160px">
+        <label class="ed-lbl">分类名称</label>
+        <input type="text" id="edChName" class="ed-input">
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:14px;cursor:pointer">
+        <input type="checkbox" id="edChFold"> 默认收起
+      </label>
+      <button type="button" class="ed-btn" id="edAddEntryBtn" style="margin-top:14px">+ 添加条目</button>
+    </div>`;
+  detail.append(chHead);
+  const nameInp = chHead.querySelector('#edChName');
+  nameInp.value = ch.caption;
+  nameInp.addEventListener('input', () => { ch.caption = nameInp.value; list.children[edSelectedCi].querySelector('span').textContent = `${ch.caption} (${ch.entries.length})`; });
+  const foldChk = chHead.querySelector('#edChFold');
+  foldChk.checked = Boolean(ch.folded);
+  foldChk.addEventListener('change', () => { if (foldChk.checked) ch.folded = true; else delete ch.folded; });
+  chHead.querySelector('#edAddEntryBtn').addEventListener('click', () => {
+    ch.entries.push({ caption: '新链接', kind: 'outside', summary: '', target: 'https://' });
+    renderEditorUI();
+  });
+
+  ch.entries.forEach((ent, ei) => {
+    const card = document.createElement('div');
+    card.className = 'ed-card';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'ed-row';
+
+    const capWrap = document.createElement('div');
+    capWrap.style.flex = '1'; capWrap.style.minWidth = '140px';
+    capWrap.innerHTML = '<label class="ed-lbl">条目名称</label>';
+    const capInp = document.createElement('input');
+    capInp.className = 'ed-input'; capInp.value = ent.caption || '';
+    capInp.addEventListener('input', () => { ent.caption = capInp.value; });
+    capWrap.append(capInp);
+
+    const kindWrap = document.createElement('div');
+    kindWrap.style.minWidth = '130px';
+    kindWrap.innerHTML = '<label class="ed-lbl">打开方式</label>';
+    const kindSel = document.createElement('select');
+    kindSel.className = 'ed-select';
+    kindSel.innerHTML = '<option value="outside">新标签链接</option><option value="viewer">站内窗口</option><option value="note">纯文字笔记</option>';
+    kindSel.value = ent.kind || 'outside';
+    kindSel.addEventListener('change', () => {
+      ent.kind = kindSel.value;
+      if (ent.kind === 'note'){
+        if (!Array.isArray(ent.paragraphs)) ent.paragraphs = ent.summary ? [ent.summary] : [];
+      } else {
+        if (typeof ent.target !== 'string') ent.target = '';
+        if (typeof ent.summary !== 'string') ent.summary = '';
+      }
+      renderEditorUI();
+    });
+    kindWrap.append(kindSel);
+
+    const ops = document.createElement('div');
+    ops.style.display = 'flex'; ops.style.gap = '4px'; ops.style.marginTop = '16px';
+    const bUp = document.createElement('button'); bUp.type = 'button'; bUp.className = 'ed-btn'; bUp.textContent = '↑';
+    bUp.addEventListener('click', () => {
+      if (ei === 0) return;
+      const t = ch.entries[ei - 1]; ch.entries[ei - 1] = ch.entries[ei]; ch.entries[ei] = t; renderEditorUI();
+    });
+    const bDn = document.createElement('button'); bDn.type = 'button'; bDn.className = 'ed-btn'; bDn.textContent = '↓';
+    bDn.addEventListener('click', () => {
+      if (ei >= ch.entries.length - 1) return;
+      const t = ch.entries[ei + 1]; ch.entries[ei + 1] = ch.entries[ei]; ch.entries[ei] = t; renderEditorUI();
+    });
+    const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'ed-btn'; bDel.textContent = '删';
+    bDel.addEventListener('click', () => { ch.entries.splice(ei, 1); renderEditorUI(); });
+    ops.append(bUp, bDn, bDel);
+
+    topRow.append(capWrap, kindWrap, ops);
+    card.append(topRow);
+
+    if (ent.kind === 'note'){
+      const pWrap = document.createElement('div');
+      pWrap.innerHTML = '<label class="ed-lbl">正文内容（每行一段）</label>';
+      const ta = document.createElement('textarea');
+      ta.className = 'ed-ta';
+      ta.value = (ent.paragraphs || []).join('\n');
+      ta.addEventListener('input', () => {
+        ent.paragraphs = ta.value.replace(/\r/g, '').split('\n').map(s => s.trim()).filter(Boolean);
+      });
+      pWrap.append(ta);
+      card.append(pWrap);
+    } else {
+      const r2 = document.createElement('div');
+      r2.className = 'ed-row';
+      const uWrap = document.createElement('div');
+      uWrap.style.flex = '1'; uWrap.style.minWidth = '180px';
+      uWrap.innerHTML = '<label class="ed-lbl">链接地址（站内路径如 novel/index.html 或完整 https://）</label>';
+      const uInp = document.createElement('input');
+      uInp.className = 'ed-input'; uInp.value = ent.target || '';
+      uInp.addEventListener('input', () => { ent.target = uInp.value.trim(); });
+      uWrap.append(uInp);
+
+      const sWrap = document.createElement('div');
+      sWrap.style.flex = '1'; sWrap.style.minWidth = '180px';
+      sWrap.innerHTML = '<label class="ed-lbl">简短介绍</label>';
+      const sInp = document.createElement('input');
+      sInp.className = 'ed-input'; sInp.value = ent.summary || '';
+      sInp.addEventListener('input', () => { ent.summary = sInp.value; });
+      sWrap.append(sInp);
+
+      r2.append(uWrap, sWrap);
+      card.append(r2);
+    }
+    detail.append(card);
+  });
+}
+
+node('#openSiteEdBtn').addEventListener('click', openSiteEditor);
+node('#edCloseBtn').addEventListener('click', closeSiteEditor);
+node('#edMask').addEventListener('click', e => { if (e.target === node('#edMask')) closeSiteEditor(); });
+node('#edLockBtn').addEventListener('click', () => {
+  siteGhToken = '';
+  sessionStorage.removeItem(SITE_TOK_KEY);
+  node('#edPass').value = '';
+  updateEdPane();
+});
+node('#edAddChBtn').addEventListener('click', () => {
+  draftSite.chapters.push({ caption: '新分类', entries: [] });
+  edSelectedCi = draftSite.chapters.length - 1;
+  renderEditorUI();
+});
+
+async function unlockSiteEditor(){
+  const pass = node('#edPass').value;
+  if (!pass){ setEdMsg('edLockMsg', '请输入口令', 'err'); return; }
+  node('#edUnlockBtn').disabled = true;
+  setEdMsg('edLockMsg', '正在校验口令…', '');
+  try {
+    const tok = await decryptSiteToken(pass);
+    const r = await fetch(`https://api.github.com/repos/${GH_REPO}`, {
+      headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    siteGhToken = tok;
+    sessionStorage.setItem(SITE_TOK_KEY, tok);
+    node('#edPass').value = '';
+    updateEdPane();
+  } catch (_) {
+    setEdMsg('edLockMsg', '解锁失败：口令不正确或网络异常。', 'err');
+  } finally {
+    node('#edUnlockBtn').disabled = false;
+  }
+}
+node('#edUnlockBtn').addEventListener('click', unlockSiteEditor);
+node('#edPass').addEventListener('keydown', e => { if (e.key === 'Enter') unlockSiteEditor(); });
+
+node('#edSaveBtn').addEventListener('click', async () => {
+  node('#edSaveBtn').disabled = true;
+  setEdMsg('edWorkMsg', '正在保存 site.json 到 GitHub…', '');
+  try {
+    let sha = null;
+    const g = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/site.json?t=${Date.now()}`, {
+      headers: { 'Authorization': 'Bearer ' + siteGhToken, 'Accept': 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+    if (g.ok){ const j = await g.json(); sha = j.sha || null; }
+
+    const cleaned = {
+      chapters: draftSite.chapters.map(ch => {
+        const out = {
+          caption: (ch.caption || '未命名').trim(),
+          entries: (ch.entries || []).map(ent => {
+            if (ent.kind === 'note'){
+              return { caption: (ent.caption || '未命名').trim(), kind: 'note', paragraphs: ent.paragraphs || [] };
+            }
+            return {
+              caption: (ent.caption || '未命名').trim(),
+              kind: ent.kind === 'viewer' ? 'viewer' : 'outside',
+              summary: ent.summary || '',
+              target: (ent.target || '').trim()
+            };
+          })
+        };
+        if (ch.folded) out.folded = true;
+        return out;
+      })
+    };
+
+    const body = { message: 'site: update links and chapters', content: b64SiteUtf8(JSON.stringify(cleaned, null, 2) + '\n') };
+    if (sha) body.sha = sha;
+
+    const p = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/site.json`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer ' + siteGhToken,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!p.ok) throw new Error('HTTP ' + p.status);
+    applySiteData(cleaned);
+    setEdMsg('edWorkMsg', '已保存到 GitHub 并实时刷新主页！', 'ok');
+  } catch (err){
+    setEdMsg('edWorkMsg', '保存失败：' + err.message, 'err');
+  } finally {
+    node('#edSaveBtn').disabled = false;
+  }
+});
+
 </script>
 </body>
 </html>

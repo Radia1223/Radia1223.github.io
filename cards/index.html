@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f8f5ef">
+<title>闪卡复习 · 蓝桥春雪</title>
+<style>
+:root{
+  --paper:#f8f5ef; --paper-lit:#fffdf9; --ink:#232019; --ink2:#5c564a;
+  --faint:#8d8677; --line:#e4dfd4; --seal:#a5382f; --ok:#2e6f40; --warn:#b0701e;
+  --kai:"Kaiti SC","STKaiti","楷体",KaiTi,serif;
+  --hei:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Sarasa Mono SC",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--hei);
+  -webkit-font-smoothing:antialiased;min-height:100dvh;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(125% 80% at 50% -15%,var(--paper-lit) 0%,var(--paper) 60%);
+}
+.bar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px clamp(16px,3vw,40px);background:var(--paper);border-bottom:1px solid var(--line);
+}
+.bar .back{font:12px/1 var(--mono);color:var(--faint);text-decoration:none}
+.bar .back:hover{color:var(--seal)}
+.bar .title{font-family:var(--kai);font-size:18px;margin-right:auto}
+.btn{
+  appearance:none;background:transparent;border:1px solid var(--line);color:var(--ink2);
+  font:12.5px/1 var(--hei);padding:7px 12px;border-radius:3px;cursor:pointer;
+}
+.btn:hover{border-color:var(--seal);color:var(--seal)}
+.btn.primary{background:var(--seal);border-color:var(--seal);color:#fffdf9}
+.btn.primary:hover{opacity:.92;color:#fffdf9}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn:disabled{opacity:.48;cursor:not-allowed}
+
+.wrap{
+  position:relative;z-index:1;max-width:960px;margin:0 auto;
+  padding:22px clamp(14px,3vw,32px) 64px;
+}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px;
+}
+.stat{
+  background:var(--paper-lit);border:1px solid var(--line);border-radius:4px;padding:12px 14px;
+}
+.stat .k{font:11px/1.2 var(--mono);color:var(--faint)}
+.stat .v{font:600 22px/1.3 var(--mono);color:var(--ink);margin-top:4px}
+.stat .v.due{color:var(--seal)}
+
+.view{display:none}
+.view.on{display:block}
+
+/* 卡组网格 */
+.sect-hd{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;
+}
+.sect-hd h2{margin:0;font-family:var(--kai);font-weight:400;font-size:21px;margin-right:auto}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
+.deck-card{
+  background:var(--paper-lit);border:1px solid var(--line);border-radius:4px;
+  padding:16px;display:flex;flex-direction:column;gap:10px;
+  transition:border-color .15s ease;
+}
+.deck-card:hover{border-color:var(--seal)}
+.deck-top{display:flex;align-items:flex-start;gap:8px}
+.deck-name{font-family:var(--kai);font-size:18px;color:var(--ink);margin:0;flex:1}
+.badge{
+  font:11px/1.2 var(--mono);padding:3px 7px;border-radius:2px;
+  border:1px solid var(--line);color:var(--ink2);white-space:nowrap;
+}
+.badge.due{border-color:var(--seal);color:var(--seal)}
+.deck-meta{font:12px/1.6 var(--hei);color:var(--faint)}
+.deck-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+
+/* 复习界面（Skola 主动默写风格） */
+.study-box{
+  background:var(--paper-lit);border:1px solid var(--line);border-radius:4px;
+  padding:clamp(18px,3vw,28px);max-width:760px;margin:0 auto;
+}
+.study-top{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;
+  font:12px/1.2 var(--mono);color:var(--faint);
+}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:20px}
+.prog > i{display:block;height:100%;background:var(--seal);transition:width .25s ease}
+.q-label{font:11px/1 var(--mono);letter-spacing:.1em;color:var(--faint);margin-bottom:8px}
+.q-text{
+  font-size:clamp(18px,2.6vw,22px);line-height:1.7;color:var(--ink);
+  white-space:pre-wrap;word-break:break-word;margin:0 0 20px;
+}
+.ans-input{
+  width:100%;min-height:110px;padding:12px 14px;border:1px solid var(--line);
+  border-radius:3px;background:var(--paper);color:var(--ink);
+  font:15.5px/1.75 var(--hei);resize:vertical;outline:none;
+}
+.ans-input:focus{border-color:var(--seal)}
+.study-act{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.study-act .hint{font:12px/1.4 var(--mono);color:var(--faint);margin-left:auto}
+
+.reveal-area{margin-top:20px;padding-top:18px;border-top:1px dashed var(--line)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.cmp-box{
+  background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:12px 14px;
+}
+.cmp-box .lbl{font:11px/1.2 var(--mono);color:var(--faint);margin-bottom:6px}
+.cmp-box .txt{font:15px/1.75 var(--hei);white-space:pre-wrap;word-break:break-word}
+.diff-ok{color:var(--ok)}
+.diff-del{color:var(--seal);text-decoration:line-through;background:rgba(165,56,47,.1);padding:0 2px;border-radius:2px}
+.diff-miss{color:var(--warn);background:rgba(176,112,30,.12);padding:0 2px;border-radius:2px}
+.note-box{
+  background:var(--paper);border-left:3px solid var(--seal);padding:10px 14px;
+  font:13.5px/1.7 var(--hei);color:var(--ink2);margin-bottom:16px;white-space:pre-wrap;
+}
+.rate-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rate-btn{
+  appearance:none;background:var(--paper);border:1px solid var(--line);border-radius:3px;
+  padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+  color:var(--ink);font-family:var(--hei);
+}
+.rate-btn:hover{border-color:var(--seal)}
+.rate-btn .r-name{font-size:14px;font-weight:600}
+.rate-btn .r-ivl{font:11px/1 var(--mono);color:var(--faint)}
+.rate-btn.r1:hover{border-color:var(--seal);color:var(--seal)}
+.rate-btn.r2:hover{border-color:var(--warn);color:var(--warn)}
+.rate-btn.r3:hover{border-color:var(--ok);color:var(--ok)}
+.rate-btn.r4:hover{border-color:#2b6cb0;color:#2b6cb0}
+
+/* 卡片管理界面 */
+.card-table{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.card-row{
+  background:var(--paper-lit);border:1px solid var(--line);border-radius:4px;
+  padding:12px 14px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:start;
+}
+.card-row .col{font:13.5px/1.6 var(--hei);white-space:pre-wrap;word-break:break-word}
+.card-row .col small{display:block;font:11px/1.3 var(--mono);color:var(--faint);margin-top:4px}
+.card-row .ops{display:flex;gap:6px;flex-wrap:wrap}
+
+/* 弹窗 */
+.mask{
+  position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(20,18,14,.55);backdrop-filter:blur(2px);
+}
+.mask.open{display:flex}
+.modal{
+  width:min(600px,100%);max-height:90dvh;display:flex;flex-direction:column;
+  background:var(--paper-lit);border:1px solid var(--line);border-radius:4px;
+  box-shadow:0 18px 48px rgba(0,0,0,.22);overflow:hidden;
+}
+.modal-hd{
+  display:flex;align-items:center;gap:10px;padding:13px 16px;
+  background:var(--paper);border-bottom:1px solid var(--line);
+}
+.modal-hd h3{margin:0;font-family:var(--kai);font-weight:400;font-size:18px;margin-right:auto}
+.modal-bd{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font:12px/1.2 var(--mono);color:var(--faint)}
+.input,.textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:3px;
+  background:var(--paper);color:var(--ink);font:14px/1.6 var(--hei);outline:none;
+}
+.input:focus,.textarea:focus{border-color:var(--seal)}
+.textarea{min-height:96px;resize:vertical}
+.msg{font:12.5px/1.5 var(--hei);color:var(--ink2);min-height:1.2em}
+.msg.err{color:var(--seal)}
+.msg.ok{color:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.empty{
+  text-align:center;padding:34px 16px;color:var(--faint);font:14px/1.8 var(--hei);
+  border:1px dashed var(--line);border-radius:4px;background:var(--paper-lit);
+}
+
+@media (max-width:720px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmp-grid{grid-template-columns:1fr}
+  .rate-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card-row{grid-template-columns:1fr}
+  .study-act .hint{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="back" href="../index.html">← 蓝桥春雪</a>
+  <span class="title">闪卡复习 · FSRS</span>
+  <button type="button" class="btn" id="syncBtn">☁ 云同步</button>
+  <button type="button" class="btn" id="backupBtn">导出备份</button>
+  <label class="btn" style="cursor:pointer">导入备份<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
+</header>
+
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><div class="k">今日待复习</div><div class="v due" id="stDue">0</div></div>
+    <div class="stat"><div class="k">今日已完成</div><div class="v" id="stDone">0</div></div>
+    <div class="stat"><div class="k">总卡片数</div><div class="v" id="stTotal">0</div></div>
+    <div class="stat"><div class="k">连续打卡</div><div class="v" id="stStreak">0 天</div></div>
+  </section>
+
+  <!-- 视图1：卡组列表 -->
+  <section id="viewHome" class="view on">
+    <div class="sect-hd">
+      <h2>我的卡组</h2>
+      <button type="button" class="btn primary" id="newDeckBtn">+ 新建卡组</button>
+    </div>
+    <div class="decks" id="deckGrid"></div>
+  </section>
+
+  <!-- 视图2：Skola 默写复习 -->
+  <section id="viewStudy" class="view">
+    <div class="study-box" id="studyBox"></div>
+  </section>
+
+  <!-- 视图3：管理卡组内卡片 -->
+  <section id="viewManage" class="view">
+    <div class="sect-hd">
+      <button type="button" class="btn" id="mgBackBtn">← 返回卡组</button>
+      <h2 id="mgTitle">卡组管理</h2>
+      <button type="button" class="btn primary" id="mgAddBtn">+ 添加卡片</button>
+      <button type="button" class="btn" id="mgBatchBtn">批量导入</button>
+      <button type="button" class="btn" id="mgDeckEditBtn">卡组设置</button>
+    </div>
+    <div class="card-table" id="mgList"></div>
+  </section>
+</main>
+
+<!-- 通用弹窗 -->
+<div class="mask" id="modalMask" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-hd">
+      <h3 id="modalTitle">编辑</h3>
+      <button type="button" class="btn" id="modalClose">关闭</button>
+    </div>
+    <div class="modal-bd" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'radia-skola-cards-v1';
+const GH_REPO = 'Radia1223/Radia1223.github.io';
+const GH_CIPHER = '72ajF6H6cvL+eC5/rrBzVpOcU0LzT+mODthzWNZ4M2392ERj+AUPjKQLLLwHu2sppqOs7jB+so7wnO86q+EJ9nl7FJ0jRUj2y8k/oKyDPn5Z+G7fpp5QcySl8QEwmorCa6kFPgaWbkCtV6hbUK0Hz7Li2gYnvltrP6MirvO3xWncjm91g9iSR1s=';
+const GH_PATH = 'cards/cards_state.json';
+const TOK_KEY = 'radia-cards-gh-tok';
+
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/* ========= 精简版 FSRS 间隔重复调度 ========= */
+const FSRS_W = [0.4, 1.2, 3.1, 7.8]; // 初始稳定性（天）：Again/Hard/Good/Easy
+function clamp(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+
+function scheduleFsrs(card, rating, examDateStr){
+  // rating: 1=重来, 2=困难, 3=良好, 4=简单
+  const now = Date.now();
+  const prevS = Number(card.s) || 0;
+  let D = Number(card.d) || 5.0;
+  let reps = Number(card.reps) || 0;
+  let lapses = Number(card.lapses) || 0;
+  let nextS = prevS;
+  let intervalMs = 0;
+
+  if (reps === 0){
+    nextS = FSRS_W[rating - 1];
+    D = clamp(5.5 - (rating - 3) * 0.9, 1, 10);
+    if (rating === 1){
+      lapses += 1;
+      intervalMs = 10 * 60 * 1000; // 10 分钟后再练
+    } else if (rating === 2){
+      intervalMs = 12 * 3600 * 1000; // 12 小时
+    } else {
+      intervalMs = Math.round(nextS) * 86400000;
+    }
+    reps = rating === 1 ? 0 : 1;
+  } else {
+    const elapsedDays = Math.max(0.05, (now - (card.lastReview || now)) / 86400000);
+    const R = Math.pow(1 + elapsedDays / (9 * Math.max(0.1, prevS)), -1);
+    D = clamp(D - 0.65 * (rating - 3) + 0.08 * (5 - D), 1, 10);
+
+    if (rating === 1){
+      lapses += 1;
+      nextS = Math.max(0.4, prevS * 0.35);
+      intervalMs = 10 * 60 * 1000;
+    } else {
+      const hardPenalty = rating === 2 ? 0.8 : 1.0;
+      const easyBonus = rating === 4 ? 1.35 : 1.0;
+      const gain = 1 + Math.exp(1.1) * (11 - D) * Math.pow(Math.max(0.5, prevS), -0.18) * (Math.exp(0.9 * (1 - R)) - 1) * hardPenalty * easyBonus;
+      nextS = clamp(prevS * Math.max(1.15, gain), 0.5, 3650);
+      const days = rating === 2 ? Math.max(1, Math.round(nextS * 0.8)) : Math.max(1, Math.round(nextS));
+      intervalMs = days * 86400000;
+      reps += 1;
+    }
+  }
+
+  // 若设置了考试日期，复习间隔不超过考前剩余时间的一半（最少 1 天）
+  if (examDateStr && rating > 1){
+    const examMs = new Date(examDateStr + 'T09:00:00').getTime();
+    const remain = examMs - now;
+    if (remain > 86400000){
+      const cap = Math.max(86400000, Math.floor(remain * 0.5));
+      intervalMs = Math.min(intervalMs, cap);
+    }
+  }
+
+  return {
+    s: Number(nextS.toFixed(2)),
+    d: Number(D.toFixed(2)),
+    reps,
+    lapses,
+    lastReview: now,
+    due: now + intervalMs,
+    intervalMs
+  };
+}
+
+function fmtInterval(ms){
+  const mins = Math.round(ms / 60000);
+  if (mins < 60) return mins + ' 分钟';
+  const hrs = Math.round(ms / 3600000);
+  if (hrs < 24) return hrs + ' 小时';
+  const days = Math.round(ms / 86400000);
+  if (days < 30) return days + ' 天';
+  const months = (days / 30).toFixed(1).replace(/\.0$/, '');
+  return months + ' 个月';
+}
+
+/* ========= 默认示例数据 ========= */
+function defaultStore(){
+  const d1 = uid(), d2 = uid();
+  return {
+    updatedAt: Date.now(),
+    history: {},
+    decks: [
+      { id: d1, name: '古诗文默写（示例）', desc: '输入下句并自动对比字词差异，可自由增删', examDate: '' },
+      { id: d2, name: '理化生 / 英语易错（示例）', desc: '全科通用主动回忆闪卡', examDate: '' }
+    ],
+    cards: [
+      { id: uid(), deckId: d1, front: '《岳阳楼记》中描写洞庭湖早晚阴晴变化的名句是？', back: '朝晖夕阴，气象万千。', note: '注意「晖」是日字旁。', s:0, d:5, reps:0, lapses:0, due:0, lastReview:0 },
+      { id: uid(), deckId: d1, front: '《琵琶行》中用音乐表现「此时无声胜有声」的前两句是？', back: '冰泉冷涩弦凝绝，凝绝不通声暂歇。', note: '别把「涩」写成「瑟」。', s:0, d:5, reps:0, lapses:0, due:0, lastReview:0 },
+      { id: uid(), deckId: d2, front: '动能定理的表达式及适用条件？', back: 'W合 = 1/2mv₂² - 1/2mv₁²；适用于恒力、变力以及直线、曲线运动。', note: '合力做的功等于物体动能的变化量。', s:0, d:5, reps:0, lapses:0, due:0, lastReview:0 }
+    ]
+  };
+}
+
+function loadStore(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultStore();
+    const obj = JSON.parse(raw);
+    if (!obj || !Array.isArray(obj.decks) || !Array.isArray(obj.cards)) return defaultStore();
+    if (!obj.history) obj.history = {};
+    return obj;
+  } catch (_) { return defaultStore(); }
+}
+
+let store = loadStore();
+function saveStore(){
+  store.updatedAt = Date.now();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+  renderStats();
+}
+
+/* ========= 统计 ========= */
+function isDue(c){ return (c.due || 0) <= Date.now(); }
+
+function calcStreak(){
+  let streak = 0;
+  const d = new Date();
+  for (let i = 0; i < 365; i++){
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if ((store.history[k] || 0) > 0) streak += 1;
+    else if (i > 0) break;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function renderStats(){
+  $('stDue').textContent = store.cards.filter(isDue).length;
+  $('stDone').textContent = store.history[todayKey()] || 0;
+  $('stTotal').textContent = store.cards.length;
+  $('stStreak').textContent = calcStreak() + ' 天';
+}
+
+/* ========= 视图切换 ========= */
+let currentView = 'home';
+let manageDeckId = null;
+let study = null; // { deckId, queue, idx, total, revealed, cram }
+
+function showView(name){
+  currentView = name;
+  $('viewHome').classList.toggle('on', name === 'home');
+  $('viewStudy').classList.toggle('on', name === 'study');
+  $('viewManage').classList.toggle('on', name === 'manage');
+  if (name === 'home') renderDecks();
+  if (name === 'manage') renderManage();
+  if (name === 'study') renderStudy();
+}
+
+/* ========= 卡组首页 ========= */
+function renderDecks(){
+  renderStats();
+  const grid = $('deckGrid');
+  grid.replaceChildren();
+  if (!store.decks.length){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.style.gridColumn = '1 / -1';
+    e.textContent = '还没有卡组，点击右上角「+ 新建卡组」开始吧。';
+    grid.append(e);
+    return;
+  }
+
+  store.decks.forEach(deck => {
+    const cards = store.cards.filter(c => c.deckId === deck.id);
+    const dueCount = cards.filter(isDue).length;
+    const el = document.createElement('article');
+    el.className = 'deck-card';
+
+    const top = document.createElement('div');
+    top.className = 'deck-top';
+    const h = document.createElement('h3');
+    h.className = 'deck-name';
+    h.textContent = deck.name;
+    const b = document.createElement('span');
+    b.className = 'badge' + (dueCount ? ' due' : '');
+    b.textContent = dueCount ? `${dueCount} 待复习` : '已清空';
+    top.append(h, b);
+
+    const meta = document.createElement('div');
+    meta.className = 'deck-meta';
+    const parts = [`共 ${cards.length} 张`];
+    if (deck.examDate) parts.push(`目标考试：${deck.examDate}`);
+    if (deck.desc) parts.push(deck.desc);
+    meta.textContent = parts.join(' · ');
+
+    const acts = document.createElement('div');
+    acts.className = 'deck-actions';
+
+    const btnStudy = document.createElement('button');
+    btnStudy.type = 'button';
+    btnStudy.className = 'btn primary';
+    btnStudy.textContent = dueCount ? '开始默写复习' : '自由重刷';
+    btnStudy.disabled = cards.length === 0;
+    btnStudy.addEventListener('click', () => startStudy(deck.id, dueCount === 0));
+
+    const btnManage = document.createElement('button');
+    btnManage.type = 'button';
+    btnManage.className = 'btn';
+    btnManage.textContent = '管理卡片';
+    btnManage.addEventListener('click', () => { manageDeckId = deck.id; showView('manage'); });
+
+    acts.append(btnStudy, btnManage);
+    el.append(top, meta, acts);
+    grid.append(el);
+  });
+}
+
+/* ========= Skola 默写 + 字符级 Diff 对比 ========= */
+function buildDiff(typed, expected){
+  const a = Array.from(typed.trim());
+  const b = Array.from(expected.trim());
+  if (!a.length){
+    return {
+      userFrag: document.createTextNode('（未填写，直接查看答案）'),
+      refFrag: document.createTextNode(expected)
+    };
+  }
+  const m = a.length, n = b.length;
+  // 过长时做简单对比，防止 O(mn) 卡顿
+  if (m * n > 90000){
+    const u = document.createElement('span');
+    u.textContent = typed;
+    const r = document.createElement('span');
+    r.textContent = expected;
+    return { userFrag: u, refFrag: r };
+  }
+  const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+  for (let i = m - 1; i >= 0; i--){
+    for (let j = n - 1; j >= 0; j--){
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const userFrag = document.createDocumentFragment();
+  const refFrag = document.createDocumentFragment();
+  let i = 0, j = 0;
+  const pushSpan = (frag, cls, ch) => {
+    const last = frag.lastChild;
+    if (last && last.nodeType === 1 && last.className === cls){
+      last.textContent += ch;
+    } else {
+      const sp = document.createElement('span');
+      sp.className = cls;
+      sp.textContent = ch;
+      frag.append(sp);
+    }
+  };
+  while (i < m && j < n){
+    if (a[i] === b[j]){
+      pushSpan(userFrag, 'diff-ok', a[i]);
+      pushSpan(refFrag, 'diff-ok', b[j]);
+      i++; j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]){
+      pushSpan(userFrag, 'diff-del', a[i]);
+      i++;
+    } else {
+      pushSpan(refFrag, 'diff-miss', b[j]);
+      j++;
+    }
+  }
+  while (i < m){ pushSpan(userFrag, 'diff-del', a[i++]); }
+  while (j < n){ pushSpan(refFrag, 'diff-miss', b[j++]); }
+  return { userFrag, refFrag };
+}
+
+function startStudy(deckId, cram){
+  const deckCards = store.cards.filter(c => c.deckId === deckId);
+  const queue = (cram ? deckCards : deckCards.filter(isDue)).map(c => c.id);
+  if (!queue.length){ showView('home'); return; }
+  study = { deckId, queue, idx: 0, total: queue.length, revealed: false, typed: '', cram: Boolean(cram) };
+  showView('study');
+}
+
+function renderStudy(){
+  const box = $('studyBox');
+  box.replaceChildren();
+  if (!study) return;
+  const deck = store.decks.find(d => d.id === study.deckId);
+  if (!deck){ showView('home'); return; }
+
+  if (study.idx >= study.queue.length){
+    const done = document.createElement('div');
+    done.className = 'empty';
+    done.style.border = '0';
+    done.innerHTML = `<h3 style="font-family:var(--kai);font-weight:400;font-size:22px;margin:0 0 8px;color:var(--ink)">本轮完成！</h3>
+      <p style="margin:0 0 16px">《${deck.name.replace(/</g,'&lt;')}》共复习 ${study.total} 张卡片。</p>`;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.justifyContent = 'center';
+    const b1 = document.createElement('button');
+    b1.type = 'button'; b1.className = 'btn primary'; b1.textContent = '返回卡组';
+    b1.addEventListener('click', () => { study = null; showView('home'); });
+    const b2 = document.createElement('button');
+    b2.type = 'button'; b2.className = 'btn'; b2.textContent = '自由重刷一遍';
+    b2.addEventListener('click', () => startStudy(deck.id, true));
+    row.append(b1, b2);
+    done.append(row);
+    box.append(done);
+    return;
+  }
+
+  const card = store.cards.find(c => c.id === study.queue[study.idx]);
+  if (!card){ study.idx++; renderStudy(); return; }
+
+  const top = document.createElement('div');
+  top.className = 'study-top';
+  const back = document.createElement('button');
+  back.type = 'button'; back.className = 'btn'; back.textContent = '← 退出';
+  back.addEventListener('click', () => { study = null; showView('home'); });
+  const info = document.createElement('span');
+  info.textContent = `${deck.name}${study.cram ? '（自由重刷）' : ''} · ${study.idx + 1} / ${study.queue.length}`;
+  const stateTag = document.createElement('span');
+  stateTag.className = 'badge';
+  stateTag.style.marginLeft = 'auto';
+  stateTag.textContent = card.reps ? `已复习 ${card.reps} 次` : '新卡片';
+  top.append(back, info, stateTag);
+
+  const prog = document.createElement('div');
+  prog.className = 'prog';
+  const bar = document.createElement('i');
+  bar.style.width = `${Math.round((study.idx / study.queue.length) * 100)}%`;
+  prog.append(bar);
+
+  const qLbl = document.createElement('div');
+  qLbl.className = 'q-label';
+  qLbl.textContent = 'QUESTION · 题目';
+  const qTxt = document.createElement('p');
+  qTxt.className = 'q-text';
+  qTxt.textContent = card.front;
+
+  box.append(top, prog, qLbl, qTxt);
+
+  if (!study.revealed){
+    const ta = document.createElement('textarea');
+    ta.id = 'studyInput';
+    ta.className = 'ans-input';
+    ta.placeholder = '先凭记忆把答案敲在这里，再揭晓对比…（Ctrl+Enter 快捷揭晓）';
+    ta.value = study.typed || '';
+    ta.addEventListener('input', () => { study.typed = ta.value; });
+    ta.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
+        e.preventDefault();
+        study.revealed = true;
+        renderStudy();
+      }
+    });
+
+    const act = document.createElement('div');
+    act.className = 'study-act';
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button'; revBtn.className = 'btn primary'; revBtn.textContent = '揭晓答案并对比';
+    revBtn.addEventListener('click', () => { study.revealed = true; renderStudy(); });
+    const hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.textContent = '快捷键：Ctrl+Enter 揭晓 · 揭晓后按 1-4 评分';
+    act.append(revBtn, hint);
+
+    box.append(ta, act);
+    setTimeout(() => ta.focus(), 20);
+  } else {
+    const rev = document.createElement('div');
+    rev.className = 'reveal-area';
+
+    const { userFrag, refFrag } = buildDiff(study.typed || '', card.back || '');
+    const grid = document.createElement('div');
+    grid.className = 'cmp-grid';
+
+    const b1 = document.createElement('div');
+    b1.className = 'cmp-box';
+    const l1 = document.createElement('div'); l1.className = 'lbl'; l1.textContent = '你的作答（红线=多写/写错）';
+    const t1 = document.createElement('div'); t1.className = 'txt'; t1.append(userFrag);
+    b1.append(l1, t1);
+
+    const b2 = document.createElement('div');
+    b2.className = 'cmp-box';
+    const l2 = document.createElement('div'); l2.className = 'lbl'; l2.textContent = '参考答案（黄底=漏写）';
+    const t2 = document.createElement('div'); t2.className = 'txt'; t2.append(refFrag);
+    b2.append(l2, t2);
+
+    grid.append(b1, b2);
+    rev.append(grid);
+
+    if (card.note){
+      const nb = document.createElement('div');
+      nb.className = 'note-box';
+      nb.textContent = '解析 / 备注：' + card.note;
+      rev.append(nb);
+    }
+
+    const rates = document.createElement('div');
+    rates.className = 'rate-row';
+    const labels = [
+      { r: 1, name: '1 重来', cls: 'r1' },
+      { r: 2, name: '2 困难', cls: 'r2' },
+      { r: 3, name: '3 良好', cls: 'r3' },
+      { r: 4, name: '4 简单', cls: 'r4' }
+    ];
+    labels.forEach(item => {
+      const sim = scheduleFsrs(card, item.r, deck.examDate);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rate-btn ' + item.cls;
+      const n = document.createElement('span'); n.className = 'r-name'; n.textContent = item.name;
+      const iv = document.createElement('span'); iv.className = 'r-ivl';
+      iv.textContent = study.cram ? (item.r === 1 ? '稍后重练' : '下一张') : fmtInterval(sim.intervalMs);
+      btn.append(n, iv);
+      btn.addEventListener('click', () => rateCurrent(item.r));
+      rates.append(btn);
+    });
+    rev.append(rates);
+    box.append(rev);
+  }
+}
+
+function rateCurrent(rating){
+  if (!study || !study.revealed) return;
+  const deck = store.decks.find(d => d.id === study.deckId);
+  const card = store.cards.find(c => c.id === study.queue[study.idx]);
+  if (card && deck){
+    if (!study.cram){
+      const res = scheduleFsrs(card, rating, deck.examDate);
+      card.s = res.s;
+      card.d = res.d;
+      card.reps = res.reps;
+      card.lapses = res.lapses;
+      card.lastReview = res.lastReview;
+      card.due = res.due;
+      const tk = todayKey();
+      store.history[tk] = (store.history[tk] || 0) + 1;
+      saveStore();
+    }
+    if (rating === 1){
+      // 重来：放回本轮队尾再巩固一次
+      study.queue.push(card.id);
+    }
+  }
+  study.idx += 1;
+  study.revealed = false;
+  study.typed = '';
+  renderStudy();
+}
+
+document.addEventListener('keydown', e => {
+  if ($('modalMask').classList.contains('open')){
+    if (e.key === 'Escape') closeModal();
+    return;
+  }
+  if (currentView === 'study' && study && study.revealed){
+    if (['1', '2', '3', '4'].includes(e.key)){
+      e.preventDefault();
+      rateCurrent(Number(e.key));
+    }
+  }
+});
+
+/* ========= 卡片管理 ========= */
+function renderManage(){
+  const deck = store.decks.find(d => d.id === manageDeckId);
+  if (!deck){ showView('home'); return; }
+  $('mgTitle').textContent = deck.name;
+  const list = $('mgList');
+  list.replaceChildren();
+  const cards = store.cards.filter(c => c.deckId === deck.id);
+  if (!cards.length){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '这个卡组还是空的，点击「+ 添加卡片」或「批量导入」添加题目。';
+    list.append(e);
+    return;
+  }
+  cards.forEach(card => {
+    const row = document.createElement('div');
+    row.className = 'card-row';
+
+    const c1 = document.createElement('div');
+    c1.className = 'col';
+    c1.textContent = card.front;
+    const s1 = document.createElement('small');
+    s1.textContent = isDue(card) ? '状态：待复习' : `下次复习：${new Date(card.due).toLocaleDateString()}`;
+    c1.append(s1);
+
+    const c2 = document.createElement('div');
+    c2.className = 'col';
+    c2.textContent = card.back;
+    if (card.note){
+      const s2 = document.createElement('small');
+      s2.textContent = '备注：' + card.note;
+      c2.append(s2);
+    }
+
+    const ops = document.createElement('div');
+    ops.className = 'ops';
+    const bEd = document.createElement('button');
+    bEd.type = 'button'; bEd.className = 'btn'; bEd.textContent = '编辑';
+    bEd.addEventListener('click', () => openCardModal(card));
+    const bDel = document.createElement('button');
+    bDel.type = 'button'; bDel.className = 'btn'; bDel.textContent = '删除';
+    bDel.addEventListener('click', () => {
+      if (!confirm('确定删除这张卡片吗？')) return;
+      store.cards = store.cards.filter(x => x.id !== card.id);
+      saveStore();
+      renderManage();
+    });
+    ops.append(bEd, bDel);
+
+    row.append(c1, c2, ops);
+    list.append(row);
+  });
+}
+
+$('mgBackBtn').addEventListener('click', () => showView('home'));
+$('mgAddBtn').addEventListener('click', () => openCardModal(null));
+$('mgBatchBtn').addEventListener('click', openBatchModal);
+$('mgDeckEditBtn').addEventListener('click', () => {
+  const deck = store.decks.find(d => d.id === manageDeckId);
+  if (deck) openDeckModal(deck);
+});
+$('newDeckBtn').addEventListener('click', () => openDeckModal(null));
+
+/* ========= 通用弹窗辅助 ========= */
+function openModal(title, builder){
+  $('modalTitle').textContent = title;
+  const bd = $('modalBody');
+  bd.replaceChildren();
+  builder(bd);
+  $('modalMask').classList.add('open');
+  $('modalMask').setAttribute('aria-hidden', 'false');
+}
+function closeModal(){
+  $('modalMask').classList.remove('open');
+  $('modalMask').setAttribute('aria-hidden', 'true');
+}
+$('modalClose').addEventListener('click', closeModal);
+$('modalMask').addEventListener('click', e => { if (e.target === $('modalMask')) closeModal(); });
+
+function openDeckModal(deck){
+  openModal(deck ? '卡组设置' : '新建卡组', bd => {
+    bd.innerHTML = `
+      <div class="field"><label>卡组名称</label><input id="mDeckName" class="input" placeholder="例如：高中生物必修一 / 英语作文句型"></div>
+      <div class="field"><label>简介（可选）</label><input id="mDeckDesc" class="input" placeholder="简短说明这个卡组的内容"></div>
+      <div class="field"><label>考试日期（可选，FSRS 会自动把复习间隔收紧到考前）</label><input id="mDeckExam" type="date" class="input"></div>
+      <div class="row">
+        <button type="button" class="btn primary" id="mDeckSave">保存</button>
+        ${deck ? '<button type="button" class="btn" id="mDeckDel" style="margin-left:auto;color:var(--seal)">删除整个卡组</button>' : ''}
+      </div>
+      <div class="msg" id="mDeckMsg"></div>`;
+    if (deck){
+      $('mDeckName').value = deck.name;
+      $('mDeckDesc').value = deck.desc || '';
+      $('mDeckExam').value = deck.examDate || '';
+    }
+    $('mDeckSave').addEventListener('click', () => {
+      const name = $('mDeckName').value.trim();
+      if (!name){ $('mDeckMsg').textContent = '请填写卡组名称'; $('mDeckMsg').className = 'msg err'; return; }
+      if (deck){
+        deck.name = name;
+        deck.desc = $('mDeckDesc').value.trim();
+        deck.examDate = $('mDeckExam').value || '';
+      } else {
+        store.decks.push({ id: uid(), name, desc: $('mDeckDesc').value.trim(), examDate: $('mDeckExam').value || '' });
+      }
+      saveStore();
+      closeModal();
+      if (currentView === 'manage') renderManage(); else renderDecks();
+    });
+    if (deck){
+      $('mDeckDel').addEventListener('click', () => {
+        if (!confirm(`确定删除卡组《${deck.name}》及其全部卡片吗？`)) return;
+        store.decks = store.decks.filter(x => x.id !== deck.id);
+        store.cards = store.cards.filter(x => x.deckId !== deck.id);
+        saveStore();
+        closeModal();
+        showView('home');
+      });
+    }
+  });
+}
+
+function openCardModal(card){
+  openModal(card ? '编辑卡片' : '添加卡片', bd => {
+    bd.innerHTML = `
+      <div class="field"><label>正面 · 题目 / 提示</label><textarea id="mCFront" class="textarea" placeholder="输入问题、上句或知识点标题…"></textarea></div>
+      <div class="field"><label>背面 · 参考答案</label><textarea id="mCBack" class="textarea" placeholder="输入需要默写的标准答案…"></textarea></div>
+      <div class="field"><label>解析 / 备注（可选）</label><input id="mCNote" class="input" placeholder="易错点、记忆技巧或出处"></div>
+      <div class="row"><button type="button" class="btn primary" id="mCSave">保存卡片</button></div>
+      <div class="msg" id="mCMsg"></div>`;
+    if (card){
+      $('mCFront').value = card.front;
+      $('mCBack').value = card.back;
+      $('mCNote').value = card.note || '';
+    }
+    $('mCSave').addEventListener('click', () => {
+      const front = $('mCFront').value.trim();
+      const back = $('mCBack').value.trim();
+      if (!front || !back){ $('mCMsg').textContent = '题目和参考答案都不能为空。'; $('mCMsg').className = 'msg err'; return; }
+      if (card){
+        card.front = front; card.back = back; card.note = $('mCNote').value.trim();
+      } else {
+        store.cards.push({ id: uid(), deckId: manageDeckId, front, back, note: $('mCNote').value.trim(), s:0, d:5, reps:0, lapses:0, due:0, lastReview:0 });
+      }
+      saveStore();
+      closeModal();
+      renderManage();
+    });
+  });
+}
+
+function openBatchModal(){
+  openModal('批量导入卡片', bd => {
+    bd.innerHTML = `
+      <div class="field">
+        <label>每行一张卡片，用 || 或 Tab 分隔：题目 || 答案 || 备注（可选）</label>
+        <textarea id="mBatchTxt" class="textarea" style="min-height:200px" placeholder="示例：\n劝学中强调积累的名句 || 不积跬步，无以至千里 || 注意「跬」字\n光合作用总反应式 || 6CO2 + 6H2O -> C6H12O6 + 6O2"></textarea>
+      </div>
+      <div class="row"><button type="button" class="btn primary" id="mBatchGo">导入到当前卡组</button></div>
+      <div class="msg" id="mBatchMsg"></div>`;
+    $('mBatchGo').addEventListener('click', () => {
+      const lines = $('mBatchTxt').value.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line => {
+        const parts = line.includes('||') ? line.split('||') : line.split('\t');
+        const front = (parts[0] || '').trim();
+        const back = (parts[1] || '').trim();
+        const note = (parts[2] || '').trim();
+        if (front && back){
+          store.cards.push({ id: uid(), deckId: manageDeckId, front, back, note, s:0, d:5, reps:0, lapses:0, due:0, lastReview:0 });
+          added += 1;
+        }
+      });
+      if (!added){ $('mBatchMsg').textContent = '没有识别到有效行，请用 || 或 Tab 分隔题目和答案。'; $('mBatchMsg').className = 'msg err'; return; }
+      saveStore();
+      closeModal();
+      renderManage();
+    });
+  });
+}
+
+/* ========= 本地 JSON 备份 / 恢复 ========= */
+$('backupBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `radia-cards-${todayKey()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('restoreFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    if (!obj || !Array.isArray(obj.decks) || !Array.isArray(obj.cards)) throw new Error('格式不正确');
+    store = obj;
+    if (!store.history) store.history = {};
+    saveStore();
+    showView('home');
+    alert('已成功恢复备份！');
+  } catch (err){
+    alert('导入失败：' + err.message);
+  } finally {
+    e.target.value = '';
+  }
+});
+
+/* ========= GitHub 云同步 ========= */
+let ghToken = sessionStorage.getItem(TOK_KEY) || '';
+async function decryptToken(pass){
+  const raw = Uint8Array.from(atob(GH_CIPHER), c => c.charCodeAt(0));
+  const salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return new TextDecoder().decode(pt).trim();
+}
+function b64Utf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function getCloudSha(){
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/cards?t=${Date.now()}`, {
+    headers: { 'Authorization': 'Bearer ' + ghToken, 'Accept': 'application/vnd.github+json' }, cache: 'no-store'
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const arr = await r.json();
+  const hit = Array.isArray(arr) ? arr.find(x => x && x.name === 'cards_state.json') : null;
+  return hit ? hit.sha : null;
+}
+
+$('syncBtn').addEventListener('click', () => {
+  openModal('☁ GitHub 云同步', bd => {
+    bd.innerHTML = `
+      <div class="field">
+        <label>作者口令（与作业上传页相同，仅保存在当前标签页会话）</label>
+        <input type="password" id="mSyncPass" class="input" placeholder="${ghToken ? '已解锁，可直接拉取或上传' : '输入作者口令…'}">
+      </div>
+      <div class="row">
+        <button type="button" class="btn primary" id="mPushBtn">上传本地到云端</button>
+        <button type="button" class="btn" id="mPullBtn">从云端拉取覆盖本地</button>
+      </div>
+      <div class="msg" id="mSyncMsg"></div>`;
+    const ensureTok = async () => {
+      if (ghToken) return ghToken;
+      const p = $('mSyncPass').value;
+      if (!p) throw new Error('请先输入作者口令');
+      ghToken = await decryptToken(p);
+      sessionStorage.setItem(TOK_KEY, ghToken);
+      return ghToken;
+    };
+    const setM = (t, c) => { $('mSyncMsg').textContent = t; $('mSyncMsg').className = 'msg' + (c ? ' ' + c : ''); };
+    $('mPushBtn').addEventListener('click', async () => {
+      setM('正在上传到 GitHub…', '');
+      try {
+        await ensureTok();
+        const sha = await getCloudSha();
+        const body = { message: 'cards: sync state', content: b64Utf8(JSON.stringify(store)) };
+        if (sha) body.sha = sha;
+        const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_PATH}`, {
+          method: 'PUT',
+          headers: { 'Authorization': 'Bearer ' + ghToken, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        setM('已成功同步到云端！', 'ok');
+      } catch (err){ setM('上传失败：' + err.message, 'err'); }
+    });
+    $('mPullBtn').addEventListener('click', async () => {
+      setM('正在从云端拉取…', '');
+      try {
+        await ensureTok();
+        const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_PATH}?t=${Date.now()}`, {
+          headers: { 'Authorization': 'Bearer ' + ghToken, 'Accept': 'application/vnd.github.raw' }, cache: 'no-store'
+        });
+        if (r.status === 404) throw new Error('云端还没有备份，请先上传一次');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const obj = await r.json();
+        if (!obj || !Array.isArray(obj.decks)) throw new Error('云端数据格式异常');
+        store = obj;
+        if (!store.history) store.history = {};
+        saveStore();
+        showView('home');
+        setM('已从云端拉取最新卡组！', 'ok');
+      } catch (err){ setM('拉取失败：' + err.message, 'err'); }
+    });
+  });
+});
+
+renderDecks();
+</script>
+</body>
+</html>
