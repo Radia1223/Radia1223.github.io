@@ -32,7 +32,9 @@
           "summary": "Skola 风格主动默写 · 差异对比 · FSRS 间隔重复",
           "target": "cards/index.html"
         }
-      ]
+      ],
+      "locked": true,
+      "folded": true
     },
     {
       "caption": "网盘",

@@ -216,6 +216,15 @@ kbd{
   .ed-split{grid-template-columns:1fr}
 }
 
+
+.ed-tabs{display:flex;gap:6px;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:12px}
+.ed-tab{
+  appearance:none;background:transparent;border:1px solid var(--rule);color:var(--ink-soft);
+  font:12.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;padding:7px 12px;border-radius:2px;cursor:pointer;
+}
+.ed-tab.on{background:var(--seal);border-color:var(--seal);color:#fffdf9}
+.ed-ch-item button.lock-on{color:var(--seal)}
+
 </style>
 </head>
 <body>
@@ -258,6 +267,24 @@ kbd{
 </div>
 
 
+
+<div class="ed-mask" id="studyGateMask" aria-hidden="true">
+  <div class="ed-box" style="width:min(400px,100%)" role="dialog" aria-modal="true" aria-labelledby="sgTitle">
+    <div class="ed-hd">
+      <h3 id="sgTitle">🔒 加密栏目</h3>
+      <button type="button" class="ed-btn" id="sgCloseBtn">取消</button>
+    </div>
+    <div class="ed-bd">
+      <p style="margin:0;font-size:13px;color:var(--ink-soft)">该栏目已设访问密码，解锁后 24 小时内免重复输入。</p>
+      <div class="ed-row">
+        <input type="password" id="sgPass" class="ed-input" style="flex:1" placeholder="输入访问密码…" autocomplete="current-password">
+        <button type="button" class="ed-btn primary" id="sgUnlockBtn">解锁</button>
+      </div>
+      <div class="ed-msg" id="sgMsg"></div>
+    </div>
+  </div>
+</div>
+
 <div class="ed-mask" id="edMask" aria-hidden="true">
   <div class="ed-box" role="dialog" aria-modal="true" aria-labelledby="edTitle">
     <div class="ed-hd">
@@ -276,19 +303,65 @@ kbd{
       </div>
 
       <div id="edWorkPane" style="display:none">
-        <div class="ed-split">
-          <div>
-            <div class="ed-row" style="margin-bottom:8px">
-              <strong style="font-size:13px;margin-right:auto">分类列表</strong>
-              <button type="button" class="ed-btn" id="edAddChBtn">+ 分类</button>
-            </div>
-            <div class="ed-ch-list" id="edChList"></div>
-          </div>
-          <div id="edChDetail"></div>
+        <div class="ed-tabs" id="edTabs">
+          <button type="button" class="ed-tab on" data-tab="links">目录与链接</button>
+          <button type="button" class="ed-tab" data-tab="rekey">🔐 本地改密</button>
         </div>
-        <div class="ed-row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)">
-          <button type="button" class="ed-btn primary" id="edSaveBtn">保存到 GitHub</button>
-          <span class="ed-msg" id="edWorkMsg"></span>
+
+        <div id="edTabLinks">
+          <div class="ed-split">
+            <div>
+              <div class="ed-row" style="margin-bottom:8px">
+                <strong style="font-size:13px;margin-right:auto">分类列表</strong>
+                <button type="button" class="ed-btn" id="edAddChBtn">+ 分类</button>
+              </div>
+              <div class="ed-ch-list" id="edChList"></div>
+            </div>
+            <div id="edChDetail"></div>
+          </div>
+          <div class="ed-row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)">
+            <button type="button" class="ed-btn primary" id="edSaveBtn">保存到 GitHub</button>
+            <span class="ed-msg" id="edWorkMsg"></span>
+          </div>
+        </div>
+
+        <div id="edTabRekey" style="display:none">
+          <div class="ed-card">
+            <strong style="font-size:13.5px">修改管理口令（本地重加密 GitHub Token）</strong>
+            <p style="margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.6">全程在你的浏览器本地完成 PBKDF2 + AES-GCM 重新加密，不经过任何第三方服务器。生成新密文后，可直接一键同步替换到仓库里的页面。</p>
+            <div class="ed-row">
+              <div style="flex:1;min-width:170px">
+                <label class="ed-lbl">新管理口令</label>
+                <input type="password" id="rkNewPass" class="ed-input" placeholder="输入新口令（至少 6 位）" autocomplete="new-password">
+              </div>
+              <div style="flex:1;min-width:170px">
+                <label class="ed-lbl">确认新口令</label>
+                <input type="password" id="rkNewPass2" class="ed-input" placeholder="再输入一次确认" autocomplete="new-password">
+              </div>
+            </div>
+            <div style="font-size:12.5px;color:var(--ink-soft)">
+              <div style="margin-bottom:4px">勾选要同步更换口令的页面：</div>
+              <div class="ed-row" id="rkTargets">
+                <label style="cursor:pointer"><input type="checkbox" value="index.html" checked> 主页管理</label>
+                <label style="cursor:pointer"><input type="checkbox" value="novel/index.html"> 小说更新</label>
+                <label style="cursor:pointer"><input type="checkbox" value="cards/index.html"> 闪卡云同步</label>
+                <label style="cursor:pointer"><input type="checkbox" value="words/index.html"> 单词云同步</label>
+                <label style="cursor:pointer"><input type="checkbox" value="school/upload.html"> 作业上传</label>
+              </div>
+            </div>
+            <div class="ed-row">
+              <button type="button" class="ed-btn primary" id="rkApplyBtn">本地重加密并一键更新到 GitHub</button>
+              <button type="button" class="ed-btn" id="rkGenOnlyBtn">仅生成新密文（手动复制）</button>
+            </div>
+            <div id="rkOutWrap" style="display:none">
+              <label class="ed-lbl">新生成的密文（可备份或手动替换）</label>
+              <div class="ed-row">
+                <input type="text" id="rkOutCipher" class="ed-input" style="flex:1;font-family:var(--code);font-size:11.5px" readonly>
+                <button type="button" class="ed-btn" id="rkCopyBtn">复制</button>
+              </div>
+            </div>
+            <div class="ed-msg" id="rkMsg"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -331,7 +404,9 @@ const DEFAULT_SITE = {
           "summary": "Skola 风格主动默写 · 差异对比 · FSRS 间隔重复",
           "target": "cards/index.html"
         }
-      ]
+      ],
+      "locked": true,
+      "folded": true
     },
     {
       "caption": "网盘",
@@ -361,8 +436,19 @@ const DEFAULT_SITE = {
     },
     {
       "caption": "链接",
-      "folded": true,
       "entries": [
+        {
+          "caption": "github",
+          "kind": "outside",
+          "summary": "github",
+          "target": "https://github.com/Radia1223"
+        },
+        {
+          "caption": "LOFTER",
+          "kind": "outside",
+          "summary": "老福特",
+          "target": "https://chunxueyouluolanqiaopan.lofter.com/"
+        },
         {
           "caption": "小说",
           "kind": "outside",
@@ -374,14 +460,9 @@ const DEFAULT_SITE = {
           "kind": "outside",
           "summary": "我的 B 站主页",
           "target": "https://space.bilibili.com/2094854137"
-        },
-        {
-          "caption": "github",
-          "kind": "outside",
-          "summary": "github.com/Radia1223",
-          "target": "https://github.com/Radia1223"
         }
-      ]
+      ],
+      "folded": true
     }
   ]
 };
@@ -401,7 +482,7 @@ const ui = {
 };
 
 /* 默认收起「链接」栏（ci=4），其余保持展开 */
-const state = { pointer: 0, folded: new Set([4]), lines: [], windowOpen: false };
+const state = { pointer: 0, folded: new Set(SITE.chapters.map((c, i) => (c.folded || c.locked) ? i : -1).filter(i => i >= 0)), lines: [], windowOpen: false, studyGateOpen: false };
 
 /* 把章节和条目摊平成当前可见的行 */
 function collectLines(){
@@ -444,7 +525,7 @@ function buildLine(line, index){
 
     const label = document.createElement('span');
     label.className = 'label';
-    label.textContent = chapter.caption;
+    label.textContent = (chapter.locked && !isStudyUnlocked() ? '🔒 ' : '') + chapter.caption;
 
     const tally = document.createElement('span');
     tally.className = 'tally';
@@ -481,7 +562,8 @@ function drawReadout(){
   const chapter = SITE.chapters[picked.ci];
   if (picked.level === 'chapter'){
     ui.crumb.textContent = '~/'+chapter.caption;
-    ui.readout.replaceChildren(textLine(chapter.entries.length+' 项 · 回车展开或收起', 'muted'));
+    const lockTip = (chapter.locked && !isStudyUnlocked()) ? '已加锁 · 回车输入密码解锁' : (chapter.entries.length+' 项 · 回车展开或收起');
+    ui.readout.replaceChildren(textLine(lockTip, 'muted'));
     return;
   }
   const item = chapter.entries[picked.ei];
@@ -509,6 +591,14 @@ function activate(){
 
   if (picked.level === 'chapter'){
     const ci = picked.ci;
+    const ch = SITE.chapters[ci];
+    if (ch && ch.locked && !isStudyUnlocked()){
+      openStudyGate(ch.caption, () => {
+        state.folded.delete(ci);
+        drawNavigation();
+      });
+      return;
+    }
     if (state.folded.has(ci)) state.folded.delete(ci);
     else state.folded.add(ci);
     drawNavigation();
@@ -605,6 +695,10 @@ document.addEventListener('pointerdown', () => { if (booting) dismissBoot(); }, 
 /* 键盘 */
 document.addEventListener('keydown', event => {
   if (booting){ dismissBoot(); return; }
+  if (state.studyGateOpen){
+    if (event.key === 'Escape'){ event.preventDefault(); closeStudyGate(); }
+    return;
+  }
   if (state.editorOpen){
     if (event.key === 'Escape'){ event.preventDefault(); closeSiteEditor(); }
     return;
@@ -631,7 +725,17 @@ document.addEventListener('keydown', event => {
     default:
       if (/^[1-9]$/.test(event.key)){
         const ci = Number(event.key) - 1;
-        if (!SITE.chapters[ci]) return;
+        const ch = SITE.chapters[ci];
+        if (!ch) return;
+        if (ch.locked && !isStudyUnlocked()){
+          openStudyGate(ch.caption, () => {
+            state.folded.delete(ci);
+            collectLines();
+            state.pointer = state.lines.findIndex(line => line.level === 'chapter' && line.ci === ci);
+            drawNavigation();
+          });
+          return;
+        }
         state.folded.delete(ci);
         collectLines();
         state.pointer = state.lines.findIndex(line => line.level === 'chapter' && line.ci === ci);
@@ -672,7 +776,7 @@ function applySiteData(data){
   if (!data || !Array.isArray(data.chapters)) return;
   SITE = data;
   state.folded = new Set();
-  SITE.chapters.forEach((ch, ci) => { if (ch.folded) state.folded.add(ci); });
+  SITE.chapters.forEach((ch, ci) => { if (ch.folded || (ch.locked && !isStudyUnlocked())) state.folded.add(ci); });
   drawNavigation();
 }
 
@@ -755,8 +859,21 @@ function renderEditorUI(){
     const item = document.createElement('div');
     item.className = 'ed-ch-item' + (ci === edSelectedCi ? ' on' : '');
     const sp = document.createElement('span');
-    sp.textContent = `${ch.caption} (${ch.entries.length})`;
+    sp.textContent = `${ch.locked ? '🔒 ' : ''}${ch.caption} (${ch.entries.length})`;
     item.append(sp);
+
+    const lk = document.createElement('button');
+    lk.type = 'button';
+    lk.textContent = ch.locked ? '🔒' : '🔓';
+    lk.title = ch.locked ? '点击取消密码保护' : '点击开启密码保护';
+    if (ch.locked) lk.className = 'lock-on';
+    lk.addEventListener('click', e => {
+      e.stopPropagation();
+      if (ch.locked) delete ch.locked;
+      else { ch.locked = true; ch.folded = true; }
+      renderEditorUI();
+    });
+    item.append(lk);
 
     const up = document.createElement('button');
     up.type = 'button'; up.textContent = '↑'; up.title = '上移';
@@ -809,6 +926,9 @@ function renderEditorUI(){
       <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:14px;cursor:pointer">
         <input type="checkbox" id="edChFold"> 默认收起
       </label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:14px;cursor:pointer">
+        <input type="checkbox" id="edChLock"> 🔒 密码保护
+      </label>
       <button type="button" class="ed-btn" id="edAddEntryBtn" style="margin-top:14px">+ 添加条目</button>
     </div>`;
   detail.append(chHead);
@@ -818,6 +938,13 @@ function renderEditorUI(){
   const foldChk = chHead.querySelector('#edChFold');
   foldChk.checked = Boolean(ch.folded);
   foldChk.addEventListener('change', () => { if (foldChk.checked) ch.folded = true; else delete ch.folded; });
+  const lockChk = chHead.querySelector('#edChLock');
+  lockChk.checked = Boolean(ch.locked);
+  lockChk.addEventListener('change', () => {
+    if (lockChk.checked){ ch.locked = true; ch.folded = true; foldChk.checked = true; }
+    else delete ch.locked;
+    renderEditorUI();
+  });
   chHead.querySelector('#edAddEntryBtn').addEventListener('click', () => {
     ch.entries.push({ caption: '新链接', kind: 'outside', summary: '', target: 'https://' });
     renderEditorUI();
@@ -980,6 +1107,7 @@ node('#edSaveBtn').addEventListener('click', async () => {
           })
         };
         if (ch.folded) out.folded = true;
+        if (ch.locked) out.locked = true;
         return out;
       })
     };
@@ -1003,6 +1131,192 @@ node('#edSaveBtn').addEventListener('click', async () => {
     setEdMsg('edWorkMsg', '保存失败：' + err.message, 'err');
   } finally {
     node('#edSaveBtn').disabled = false;
+  }
+});
+
+
+/* ========= 加密栏目访问密码锁 ========= */
+const STUDY_SALT = 'radia-study-gate-v1:';
+const STUDY_HASH = 'f65e9f078aa2442ea4e081fa577b014d605f12729a7b446dd089257cd99afc20';
+const STUDY_UNLOCK_KEY = 'radia-study-unlock-v1';
+let studyUnlockCb = null;
+
+function isStudyUnlocked(){
+  try {
+    const raw = localStorage.getItem(STUDY_UNLOCK_KEY);
+    if (!raw) return false;
+    const obj = JSON.parse(raw);
+    return obj && obj.h === STUDY_HASH && Number(obj.exp) > Date.now();
+  } catch (_) { return false; }
+}
+function markStudyUnlocked(){
+  try {
+    localStorage.setItem(STUDY_UNLOCK_KEY, JSON.stringify({ h: STUDY_HASH, exp: Date.now() + 24 * 3600 * 1000 }));
+  } catch (_) {}
+}
+async function sha256Hex(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function openStudyGate(title, onOk){
+  studyUnlockCb = onOk || null;
+  state.studyGateOpen = true;
+  node('#sgTitle').textContent = '🔒 ' + (title || '加密栏目');
+  node('#studyGateMask').classList.add('open');
+  node('#studyGateMask').setAttribute('aria-hidden', 'false');
+  node('#sgPass').value = '';
+  setEdMsg('sgMsg', '', '');
+  setTimeout(() => node('#sgPass').focus(), 30);
+}
+function closeStudyGate(){
+  state.studyGateOpen = false;
+  studyUnlockCb = null;
+  node('#studyGateMask').classList.remove('open');
+  node('#studyGateMask').setAttribute('aria-hidden', 'true');
+  ui.shell.focus({ preventScroll: true });
+}
+async function verifyStudyGate(){
+  const p = node('#sgPass').value;
+  if (!p){ setEdMsg('sgMsg', '请输入密码', 'err'); return; }
+  const h = await sha256Hex(STUDY_SALT + p);
+  if (h !== STUDY_HASH){
+    setEdMsg('sgMsg', '密码不正确', 'err');
+    node('#sgPass').select();
+    return;
+  }
+  markStudyUnlocked();
+  const cb = studyUnlockCb;
+  closeStudyGate();
+  if (cb) cb();
+}
+node('#sgCloseBtn').addEventListener('click', closeStudyGate);
+node('#studyGateMask').addEventListener('click', e => { if (e.target === node('#studyGateMask')) closeStudyGate(); });
+node('#sgUnlockBtn').addEventListener('click', verifyStudyGate);
+node('#sgPass').addEventListener('keydown', e => { if (e.key === 'Enter') verifyStudyGate(); });
+
+/* ========= 管理弹窗标签切换 + 本地改密工具 ========= */
+document.querySelectorAll('#edTabs .ed-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('#edTabs .ed-tab').forEach(b => b.classList.toggle('on', b === btn));
+    node('#edTabLinks').style.display = tab === 'links' ? '' : 'none';
+    node('#edTabRekey').style.display = tab === 'rekey' ? '' : 'none';
+    setEdMsg('rkMsg', '', '');
+  });
+});
+
+async function encryptTokenWithPass(token, newPass){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(newPass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' },
+    km,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt']
+  );
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(token)));
+  const out = new Uint8Array(16 + 12 + ct.length);
+  out.set(salt, 0);
+  out.set(iv, 16);
+  out.set(ct, 28);
+  let bin = '';
+  for (let i = 0; i < out.length; i += 0x8000) bin += String.fromCharCode(...out.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+function validateNewPass(){
+  const p1 = node('#rkNewPass').value;
+  const p2 = node('#rkNewPass2').value;
+  if (p1.length < 6){ setEdMsg('rkMsg', '新口令至少需要 6 位。', 'err'); return null; }
+  if (p1 !== p2){ setEdMsg('rkMsg', '两次输入的新口令不一致。', 'err'); return null; }
+  return p1;
+}
+
+node('#rkGenOnlyBtn').addEventListener('click', async () => {
+  const p1 = validateNewPass();
+  if (!p1) return;
+  try {
+    const newCipher = await encryptTokenWithPass(siteGhToken, p1);
+    node('#rkOutCipher').value = newCipher;
+    node('#rkOutWrap').style.display = '';
+    setEdMsg('rkMsg', '已在本地生成新密文，可复制保存。', 'ok');
+  } catch (err){
+    setEdMsg('rkMsg', '生成失败：' + err.message, 'err');
+  }
+});
+
+node('#rkCopyBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(node('#rkOutCipher').value);
+    setEdMsg('rkMsg', '已复制新密文到剪贴板！', 'ok');
+  } catch (_) {
+    node('#rkOutCipher').select();
+    setEdMsg('rkMsg', '已全选密文，请按 Ctrl+C 复制。', '');
+  }
+});
+
+async function getRepoFileSha(filePath){
+  const slash = filePath.lastIndexOf('/');
+  const dir = slash >= 0 ? filePath.slice(0, slash) : '';
+  const name = slash >= 0 ? filePath.slice(slash + 1) : filePath;
+  const url = `https://api.github.com/repos/${GH_REPO}/contents/${dir}?t=${Date.now()}`;
+  const r = await fetch(url, {
+    headers: { 'Authorization': 'Bearer ' + siteGhToken, 'Accept': 'application/vnd.github+json' },
+    cache: 'no-store'
+  });
+  if (!r.ok) throw new Error('读取目录失败 (HTTP ' + r.status + ')');
+  const arr = await r.json();
+  const hit = Array.isArray(arr) ? arr.find(x => x && x.name === name) : null;
+  return hit ? hit.sha : null;
+}
+
+node('#rkApplyBtn').addEventListener('click', async () => {
+  const p1 = validateNewPass();
+  if (!p1) return;
+  const targets = Array.from(document.querySelectorAll('#rkTargets input:checked')).map(c => c.value);
+  if (!targets.length){ setEdMsg('rkMsg', '请至少勾选一个要更新的页面。', 'err'); return; }
+  node('#rkApplyBtn').disabled = true;
+  setEdMsg('rkMsg', '正在本地重加密并逐个更新到 GitHub…', '');
+  try {
+    const newCipher = await encryptTokenWithPass(siteGhToken, p1);
+    node('#rkOutCipher').value = newCipher;
+    node('#rkOutWrap').style.display = '';
+    let updated = [];
+    for (const filePath of targets){
+      const rawRes = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${filePath}?t=${Date.now()}`, {
+        headers: { 'Authorization': 'Bearer ' + siteGhToken, 'Accept': 'application/vnd.github.raw' },
+        cache: 'no-store'
+      });
+      if (!rawRes.ok) throw new Error(`读取 ${filePath} 失败 (HTTP ${rawRes.status})`);
+      const text = await rawRes.text();
+      if (!text.includes(GH_CIPHER)) continue;
+      const nextText = text.split(GH_CIPHER).join(newCipher);
+      const sha = await getRepoFileSha(filePath);
+      const putRes = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${filePath}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + siteGhToken,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: `security: rotate encrypted token cipher in ${filePath}`, content: b64SiteUtf8(nextText), sha })
+      });
+      if (!putRes.ok) throw new Error(`写入 ${filePath} 失败 (HTTP ${putRes.status})`);
+      updated.push(filePath);
+    }
+    node('#rkNewPass').value = '';
+    node('#rkNewPass2').value = '';
+    if (updated.length){
+      setEdMsg('rkMsg', `已更新：${updated.join('、')}。约 30-60 秒部署生效，之后请用新口令解锁！`, 'ok');
+    } else {
+      setEdMsg('rkMsg', '勾选的页面中未找到匹配的旧密文（可能已更换过）。', 'err');
+    }
+  } catch (err){
+    setEdMsg('rkMsg', '更新失败：' + err.message, 'err');
+  } finally {
+    node('#rkApplyBtn').disabled = false;
   }
 });
 

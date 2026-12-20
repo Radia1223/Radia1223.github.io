@@ -3232,5 +3232,87 @@
       renderUnits();
     })();
   </script>
+
+<style id="studyGateStyle">
+#studyGateOverlay{
+  position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:#f8f5ef;color:#232019;
+  font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+}
+#studyGateOverlay.hidden{display:none}
+#studyGateCard{
+  width:min(380px,100%);background:#fffdf9;border:1px solid #e4dfd4;border-radius:4px;
+  padding:22px 20px;box-shadow:0 16px 42px rgba(0,0,0,.1);
+}
+#studyGateCard h2{margin:0 0 8px;font-family:"Kaiti SC","STKaiti","楷体",KaiTi,serif;font-weight:400;font-size:21px}
+#studyGateCard p{margin:0 0 14px;font-size:13px;color:#5c564a;line-height:1.6}
+#studyGateRow{display:flex;gap:8px}
+#studyGateInput{
+  flex:1;padding:9px 11px;border:1px solid #e4dfd4;border-radius:3px;
+  background:#f8f5ef;color:#232019;font-size:14px;outline:none;
+}
+#studyGateInput:focus{border-color:#a5382f}
+#studyGateBtn{
+  appearance:none;background:#a5382f;border:1px solid #a5382f;color:#fffdf9;
+  padding:9px 16px;border-radius:3px;font-size:13.5px;cursor:pointer;
+}
+#studyGateMsg{margin-top:10px;font-size:12.5px;color:#a5382f;min-height:1.2em}
+#studyGateBack{display:inline-block;margin-top:8px;font-size:12px;color:#8d8677;text-decoration:none}
+#studyGateBack:hover{color:#a5382f}
+</style>
+<div id="studyGateOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="学习专区访问验证">
+  <div id="studyGateCard">
+    <h2>🔒 学习专区验证</h2>
+    <p>请输入访问密码后继续使用，解锁后 24 小时内免重复输入。</p>
+    <div id="studyGateRow">
+      <input type="password" id="studyGateInput" placeholder="输入访问密码…" autocomplete="current-password">
+      <button type="button" id="studyGateBtn">进入</button>
+    </div>
+    <div id="studyGateMsg"></div>
+    <a id="studyGateBack" href="../index.html">← 返回蓝桥春雪</a>
+  </div>
+</div>
+<script>
+(function(){
+  const SALT = 'radia-study-gate-v1:';
+  const HASH = 'f65e9f078aa2442ea4e081fa577b014d605f12729a7b446dd089257cd99afc20';
+  const KEY = 'radia-study-unlock-v1';
+  const ov = document.getElementById('studyGateOverlay');
+  const inp = document.getElementById('studyGateInput');
+  const btn = document.getElementById('studyGateBtn');
+  const msg = document.getElementById('studyGateMsg');
+
+  function unlocked(){
+    try {
+      const obj = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return Boolean(obj && obj.h === HASH && Number(obj.exp) > Date.now());
+    } catch (_) { return false; }
+  }
+  if (unlocked()) return;
+
+  ov.classList.remove('hidden');
+  setTimeout(() => inp.focus(), 40);
+
+  async function check(){
+    const val = inp.value;
+    if (!val){ msg.textContent = '请输入密码'; return; }
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SALT + val));
+    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hex !== HASH){
+      msg.textContent = '密码不正确，请重试。';
+      inp.select();
+      return;
+    }
+    try { localStorage.setItem(KEY, JSON.stringify({ h: HASH, exp: Date.now() + 24 * 3600 * 1000 })); } catch (_) {}
+    ov.classList.add('hidden');
+  }
+  btn.addEventListener('click', check);
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') check();
+  });
+})();
+</script>
+
 </body>
 </html>
