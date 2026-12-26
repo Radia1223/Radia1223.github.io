@@ -21,6 +21,18 @@
       "caption": "学习",
       "entries": [
         {
+          "caption": "生物知识库",
+          "kind": "outside",
+          "summary": "",
+          "target": "BiologyTesting.html"
+        },
+        {
+          "caption": "Madar",
+          "kind": "outside",
+          "summary": "一个英文网站，内有各种可虚拟实操的物理现象等",
+          "target": "https://hasnain7abbas.github.io/Madar/"
+        },
+        {
           "caption": "单词",
           "kind": "outside",
           "summary": "单词听写 · 词形短语拓展 · 记忆曲线",
@@ -39,12 +51,6 @@
           "target": "https://periodic-lab.netlify.app"
         },
         {
-          "caption": "Madar",
-          "kind": "outside",
-          "summary": "一个英文网站，内有各种可虚拟实操的物理现象等",
-          "target": "https://hasnain7abbas.github.io/Madar/"
-        },
-        {
           "caption": "Awesome 教学教育资源",
           "kind": "outside",
           "summary": "",
@@ -57,16 +63,16 @@
           "target": "https://hclivess.github.io/steps/#/"
         },
         {
-          "caption": "physics-notebook",
-          "kind": "outside",
-          "summary": "",
-          "target": "https://physics-notebook.casberry.in/"
-        },
-        {
           "caption": "mathcell",
           "kind": "outside",
           "summary": "轻量级浏览器端 2D/3D 数学可视化库，引入单个 JS 就能在网页里画出可拖拽旋转的函数与几何模型。",
           "target": "https://mathcell.org/"
+        },
+        {
+          "caption": "physics-notebook",
+          "kind": "outside",
+          "summary": "",
+          "target": "https://physics-notebook.casberry.in/"
         },
         {
           "caption": "PhET 虚拟实验",
