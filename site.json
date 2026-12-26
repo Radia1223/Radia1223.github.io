@@ -27,6 +27,12 @@
           "target": "BiologyTesting.html"
         },
         {
+          "caption": "化学知识库",
+          "kind": "outside",
+          "summary": "",
+          "target": "ChemistryKnowledgeBase.html"
+        },
+        {
           "caption": "Madar",
           "kind": "outside",
           "summary": "一个英文网站，内有各种可虚拟实操的物理现象等",
