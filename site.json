@@ -21,10 +21,16 @@
       "caption": "学习",
       "entries": [
         {
-          "caption": "TypeWords",
+          "caption": "单词",
           "kind": "outside",
-          "summary": "",
-          "target": "https://typewords.cc/words"
+          "summary": "单词听写 · 词形短语拓展 · 记忆曲线",
+          "target": "words/index.html"
+        },
+        {
+          "caption": "闪卡复习",
+          "kind": "outside",
+          "summary": "Skola 风格主动默写 · 差异对比 · FSRS 间隔重复",
+          "target": "cards/index.html"
         },
         {
           "caption": "元素周期表",
@@ -37,18 +43,6 @@
           "kind": "outside",
           "summary": "一个英文网站，内有各种可虚拟实操的物理现象等",
           "target": "https://hasnain7abbas.github.io/Madar/"
-        },
-        {
-          "caption": "闪卡复习",
-          "kind": "outside",
-          "summary": "Skola 风格主动默写 · 差异对比 · FSRS 间隔重复",
-          "target": "cards/index.html"
-        },
-        {
-          "caption": "单词",
-          "kind": "outside",
-          "summary": "单词听写 · 词形短语拓展 · 记忆曲线",
-          "target": "words/index.html"
         },
         {
           "caption": "Awesome 教学教育资源",

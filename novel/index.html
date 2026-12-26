@@ -251,8 +251,8 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
     <div class="section" id="toc"><div class="sect-h">目录</div></div>
   </aside>
   <div class="main-col">
-    <main class="read" id="read"></main>
-    <section class="comments-wrap" id="commentsWrap" aria-label="读者评论">
+    <main class="read" id="read"><p class="empty">正在加载正文…</p></main>
+    <section class="comments-wrap" id="commentsWrap" aria-label="读者评论" style="display:none">
       <div class="cmt-hd">
         <h2 id="cmtHeading">读者评论</h2>
         <select id="cmtFilterCh" class="m-select" aria-label="按章节筛选评论">
@@ -336,6 +336,7 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
           <button type="button" class="m-tab on" data-tab="append">追加新章节</button>
           <button type="button" class="m-tab" data-tab="full">全文编辑 / 导入</button>
           <button type="button" class="m-tab" data-tab="newbook">新建一本书</button>
+          <button type="button" class="m-tab" data-tab="rename">修改书名</button>
         </div>
 
         <div id="pane-append" class="m-pane on">
@@ -406,6 +407,23 @@ body[data-theme="night"]{--paper:#1e1d1a;--paper-lit:#282722;--ink:#ddd6c6;--ink
           </div>
           <div class="m-row">
             <button type="button" class="m-btn primary" id="nbSubmitBtn">创建并加入书架</button>
+          </div>
+        </div>
+
+        <div id="pane-rename" class="m-pane">
+          <div class="m-row">
+            <div class="m-field">
+              <label for="rnBook">选择要改名的书籍</label>
+              <select id="rnBook" class="m-select"></select>
+            </div>
+            <div class="m-field">
+              <label for="rnTitle">新书名</label>
+              <input type="text" id="rnTitle" class="m-input" placeholder="输入新的书名…">
+            </div>
+          </div>
+          <p class="m-hint" style="margin:0">只修改书架和页面显示的书名，不会改动原文件名，已有的读者评论会完整保留。</p>
+          <div class="m-row">
+            <button type="button" class="m-btn primary" id="rnSubmitBtn">保存新书名</button>
           </div>
         </div>
 
@@ -545,6 +563,8 @@ function renderBook(book, text){
   renderBooks();
 
   read.replaceChildren();
+  const cmtWrap = $('commentsWrap');
+  if (cmtWrap) cmtWrap.style.display = '';
   const head = document.createElement('div');
   head.className = 'bookhead';
   const h1 = document.createElement('h1');
@@ -604,49 +624,126 @@ const SESSION_TOK_KEY = 'radia-novel-gh-tok';
 let ghToken = sessionStorage.getItem(SESSION_TOK_KEY) || '';
 state.currentText = '';
 
+const CACHE_PREFIX = 'radia-novel-cache:';
+function readCache(name){
+  try { return localStorage.getItem(CACHE_PREFIX + name); } catch (_) { return null; }
+}
+function writeCache(name, text){
+  try { localStorage.setItem(CACHE_PREFIX + name, text); } catch (_) {}
+}
+
+async function fetchWithTimeout(url, opts, ms){
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 8000) : null;
+  try {
+    return await fetch(url, ctrl ? Object.assign({}, opts, { signal: ctrl.signal }) : opts);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function fetchNovelFile(filename, preferApi){
-  const useApiFirst = Boolean(preferApi || ghToken);
   const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/novel/${encodeURIComponent(filename)}?t=${Date.now()}`;
   const apiHeaders = { 'Accept': 'application/vnd.github.raw' };
   if (ghToken) apiHeaders['Authorization'] = 'Bearer ' + ghToken;
 
-  if (useApiFirst){
+  if (preferApi){
     try {
-      const r = await fetch(apiUrl, { headers: apiHeaders, cache: 'no-store' });
-      if (r.ok) return await r.text();
+      const r = await fetchWithTimeout(apiUrl, { headers: apiHeaders, cache: 'no-store' }, 9000);
+      if (r.ok){
+        const txt = await r.text();
+        writeCache(filename, txt);
+        return txt;
+      }
     } catch (_) {}
   }
-  const res = await fetch(filename + '?t=' + Date.now(), { cache: 'no-store' });
-  if (res.ok) return await res.text();
-  if (!useApiFirst){
-    const r2 = await fetch(apiUrl, { headers: apiHeaders, cache: 'no-store' });
-    if (r2.ok) return await r2.text();
+
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++){
+    try {
+      const q = attempt === 0 ? '' : ('?t=' + Date.now());
+      const res = await fetchWithTimeout(filename + q, { cache: attempt === 0 ? 'default' : 'no-store' }, 8000);
+      if (res.ok){
+        const txt = await res.text();
+        writeCache(filename, txt);
+        return txt;
+      }
+      lastErr = new Error('HTTP ' + res.status);
+    } catch (e){
+      lastErr = e;
+    }
   }
-  throw new Error('HTTP ' + res.status);
+
+  if (!preferApi){
+    try {
+      const r2 = await fetchWithTimeout(apiUrl, { headers: apiHeaders, cache: 'no-store' }, 8000);
+      if (r2.ok){
+        const txt = await r2.text();
+        writeCache(filename, txt);
+        return txt;
+      }
+    } catch (_) {}
+  }
+  throw lastErr || new Error('网络超时');
 }
 
 async function openBook(book, preferApi){
   state.current = book;
+  const cached = !preferApi ? readCache(book.file) : null;
+  if (cached !== null){
+    state.currentText = cached;
+    renderBook(book, cached);
+  } else {
+    $('booktitle').textContent = book.title;
+    renderBooks();
+    read.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'empty';
+    loading.textContent = '正在加载《' + book.title + '》…';
+    read.append(loading);
+  }
   try {
     const text = await fetchNovelFile(book.file, preferApi);
-    state.currentText = text;
-    renderBook(book, text);
+    if (state.current && state.current.file === book.file && text !== cached){
+      state.currentText = text;
+      renderBook(book, text);
+    }
   } catch (err){
+    if (cached !== null) return;
     $('booktitle').textContent = book.title;
     renderBooks();
     read.replaceChildren();
     const e = document.createElement('p');
     e.className = 'empty';
-    e.textContent = '读取 ' + book.file + ' 失败：' + err.message + '。请确认文件与本页面在同一目录，并通过网站地址访问。';
+    e.textContent = '读取 ' + book.file + ' 失败：' + err.message + '。';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'm-btn';
+    retry.style.marginLeft = '8px';
+    retry.textContent = '重试';
+    retry.addEventListener('click', () => openBook(book, preferApi));
+    e.append(retry);
     read.append(e);
   }
 }
 
 async function boot(){
   applyPrefs();
+  const cachedList = readCache(BOOK_LIST);
+  let openedFromCache = false;
+  if (cachedList){
+    state.books = parseBookList(cachedList);
+    if (state.books.length){
+      const hash = decodeURIComponent(location.hash.slice(1));
+      const target = state.books.find(b => b.file === hash) || state.books[0];
+      openedFromCache = true;
+      openBook(target, false);
+    }
+  }
   try {
     const listText = await fetchNovelFile(BOOK_LIST, false);
-    state.books = parseBookList(listText);
+    const freshBooks = parseBookList(listText);
+    state.books = freshBooks;
     if (!state.books.length){
       renderBooks();
       read.replaceChildren();
@@ -658,13 +755,35 @@ async function boot(){
     }
     const hash = decodeURIComponent(location.hash.slice(1));
     const target = state.books.find(b => b.file === hash) || state.books[0];
-    openBook(target);
+    if (!openedFromCache){
+      openBook(target, false);
+    } else {
+      // 如果书名有变动，同步刷新书架与标题
+      if (state.current){
+        const updatedCur = state.books.find(b => b.file === state.current.file);
+        if (updatedCur && updatedCur.title !== state.current.title){
+          state.current = updatedCur;
+          $('booktitle').textContent = updatedCur.title;
+          const h1 = read.querySelector('.bookhead h1');
+          if (h1) h1.textContent = updatedCur.title;
+        }
+      }
+      renderBooks();
+    }
   } catch (err){
+    if (openedFromCache) return;
     renderBooks();
     read.replaceChildren();
     const e = document.createElement('p');
     e.className = 'empty';
-    e.textContent = '读取书单失败：' + err.message + '。请确认 books.txt 与本页面在同一目录，并通过网站地址访问。';
+    e.textContent = '读取书单失败：' + err.message + '。';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'm-btn';
+    retry.style.marginLeft = '8px';
+    retry.textContent = '重试';
+    retry.addEventListener('click', () => boot());
+    e.append(retry);
     read.append(e);
   }
 }
@@ -739,7 +858,7 @@ function setMsg(id, text, cls){
 }
 
 function syncBookSelects(){
-  ['apBook', 'edBook'].forEach(selId => {
+  ['apBook', 'edBook', 'rnBook'].forEach(selId => {
     const sel = $(selId);
     const prev = sel.value || (state.current ? state.current.file : '');
     sel.replaceChildren();
@@ -820,7 +939,8 @@ document.querySelectorAll('#adminTabs .m-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     const tab = btn.dataset.tab;
     document.querySelectorAll('#adminTabs .m-tab').forEach(b => b.classList.toggle('on', b === btn));
-    ['append', 'full', 'newbook'].forEach(t => $('pane-' + t).classList.toggle('on', t === tab));
+    ['append', 'full', 'newbook', 'rename'].forEach(t => $('pane-' + t).classList.toggle('on', t === tab));
+    if (tab === 'rename') fillRenameTitle();
     setMsg('workMsg', '', '');
     if (tab === 'full' && !$('edBody').value && $('edBook').value) loadFullForEdit();
   });
@@ -874,6 +994,7 @@ $('apSubmitBtn').addEventListener('click', async () => {
     if (book){
       state.current = book;
       state.currentText = next;
+      writeCache(file, next);
       renderBook(book, next);
       const allCh = document.querySelectorAll('.chapter');
       if (allCh.length) allCh[allCh.length - 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -922,6 +1043,7 @@ $('edSubmitBtn').addEventListener('click', async () => {
     if (book){
       state.current = book;
       state.currentText = content;
+      writeCache(file, content);
       renderBook(book, content);
     }
     setMsg('workMsg', '全文已保存并更新当前页面！', 'ok');
@@ -972,6 +1094,8 @@ $('nbSubmitBtn').addEventListener('click', async () => {
     const created = state.books.find(b => b.file === file) || { title, file };
     state.current = created;
     state.currentText = initial;
+    writeCache(file, initial);
+    writeCache(BOOK_LIST, nextList);
     renderBook(created, initial);
     syncBookSelects();
     $('nbTitle').value = '';
@@ -983,6 +1107,66 @@ $('nbSubmitBtn').addEventListener('click', async () => {
     setMsg('workMsg', '创建失败：' + err.message, 'err');
   } finally {
     $('nbSubmitBtn').disabled = false;
+  }
+});
+
+
+/* 4. 修改书名（只改 books.txt 里的显示名，保留文件名与评论） */
+function fillRenameTitle(){
+  const file = $('rnBook').value;
+  const hit = state.books.find(b => b.file === file);
+  $('rnTitle').value = hit ? hit.title : '';
+}
+$('rnBook').addEventListener('change', fillRenameTitle);
+
+$('rnSubmitBtn').addEventListener('click', async () => {
+  const file = $('rnBook').value;
+  const newTitle = $('rnTitle').value.trim();
+  if (!file){ setMsg('workMsg', '请先选择要改名的书籍。', 'err'); return; }
+  if (!newTitle){ setMsg('workMsg', '新书名不能为空。', 'err'); return; }
+  if (newTitle.includes('|') || /[\r\n]/.test(newTitle)){
+    setMsg('workMsg', '书名不能包含竖线 | 或换行符。', 'err');
+    return;
+  }
+  $('rnSubmitBtn').disabled = true;
+  setMsg('workMsg', '正在更新书单 books.txt…', '');
+  try {
+    let listText = '';
+    try { listText = await fetchNovelFile(BOOK_LIST, true); } catch (_) { listText = ''; }
+    const lines = listText.replace(/\r/g, '').split('\n');
+    let replaced = false;
+    const nextLines = lines.map(line => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return line;
+      const at = trimmed.indexOf('|');
+      if (at < 0) return line;
+      const f = trimmed.slice(at + 1).trim();
+      if (f === file){
+        replaced = true;
+        return `${newTitle}|${f}`;
+      }
+      return line;
+    });
+    if (!replaced) nextLines.push(`${newTitle}|${file}`);
+    const nextList = nextLines.join('\n').replace(/\n*$/, '\n');
+    await putNovelFile(BOOK_LIST, nextList, `novel: rename ${file} to ${newTitle}`);
+    writeCache(BOOK_LIST, nextList);
+
+    state.books = parseBookList(nextList);
+    if (state.current && state.current.file === file){
+      state.current = state.books.find(b => b.file === file) || { title: newTitle, file };
+      $('booktitle').textContent = newTitle;
+      const h1 = read.querySelector('.bookhead h1');
+      if (h1) h1.textContent = newTitle;
+    }
+    renderBooks();
+    syncBookSelects();
+    fillRenameTitle();
+    setMsg('workMsg', `书名已修改为《${newTitle}》！`, 'ok');
+  } catch (err){
+    setMsg('workMsg', '修改失败：' + err.message, 'err');
+  } finally {
+    $('rnSubmitBtn').disabled = false;
   }
 });
 
