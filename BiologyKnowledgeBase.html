@@ -343,6 +343,12 @@
 
     function formatBioHtml(rawText) {
       let s = escapeHtml(rawText);
+      // 0. Markdown **bold** -> crisp <strong>
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+      // 0b. Biology underscore subscripts: N_0, N_t, F_n (preserving genetic dominant wildcards A_B_, B_D_, A_bb)
+      s = s.replace(/\b(N)_?(0|t)\b/g, "$1<sub>$2</sub>");
+      s = s.replace(/λ\^t/g, "λ<sup>t</sup>");
+      s = s.replace(/\b(F)_(n)(?![A-Za-z])/g, "$1<sub>$2</sub>");
       // 1. LaTeX-like and caret exponents: $2^{-ΔΔCt}$, 2^(−ΔΔCt), 2^(−4), 2^(4+1)
       s = s.replace(/\$2\^\{([^}]+)\}\$/g, (_, exp) => `2<sup>${exp.replace(/-/g, "−")}</sup>`);
       s = s.replace(/(\d+)\^\(([^)]+)\)/g, (_, base, exp) => `${base}<sup>${exp.replace(/-/g, "−")}</sup>`);

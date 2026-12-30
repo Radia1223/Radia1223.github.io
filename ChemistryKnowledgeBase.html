@@ -344,13 +344,19 @@
     function formatBioHtml(rawText) {
       let s = escapeHtml(rawText);
 
-      // 1. Protect explicit superscripts with ^ first:
-      // 1a. Parenthesized exponents: 10^-14, 10^30, (3-2n), (1/3)
+      // 0. Markdown **bold** -> crisp <strong>
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+
+      // 1. Protect explicit superscripts & underscore subscripts first:
+      // 1a. Parenthesized exponents: ^(3-2n), ^(1/3)
       s = s.replace(/\^\(([^)]+)\)/g, (_, e) => `<sup>${e.replace(/-/g, "−")}</sup>`);
-      // 1b. Scientific notation & orbital/hybridization/charge exponents: 10^-5, 10^4, 3d^10, sp^3, e^-, Fe^3+, SO4^2-, MnO4^-, [Cu(NH3)4]^2+, Π_6^6
-      s = s.replace(/Π_(\d+)\^(\d+)/g, "Π<sub>$1</sub><sup>$2</sup>");
-      s = s.replace(/10\^(-?\d+)/g, (_, e) => `10<sup>${e.replace(/-/g, "−")}</sup>`);
-      s = s.replace(/([a-zA-Z0-9\]\)])\^(\d*[+\-]|\d+)/g, (_, pre, e) => `${pre}<sup>${e.replace(/-/g, "−")}</sup>`);
+      // 1b. Delocalized pi bond Π_6^6, Π_m^n
+      s = s.replace(/Π_([0-9a-zA-Z]+)\^([0-9a-zA-Z]+)/g, "Π<sub>$1</sub><sup>$2</sup>");
+      // 1c. Underscore subscripts: p_i, p_总, x_i, n_i, n_总, n_转化, n_余, n_反, v_正, v_逆, k_正, k_逆, Ea_正, Ea_逆, V_标准, V_前, V_后, V_回滴
+      s = s.replace(/\b(Ea|p|x|n|v|k|V)_(i|m|正|逆|总|前|后|回滴|标准|余|反|转化)/g, "$1<sub>$2</sub>");
+      // 1d. Scientific notation & symbolic/charge/unit exponents: 10^-14, 10^-pH, cm^-3, (p_总)^Δn, c(A)^a, c^n, 3d^10, sp^3, Fe^3+, SO4^2-
+      s = s.replace(/10\^(-?(?:\d+|pH))/g, (_, e) => `10<sup>${e.replace(/-/g, "−")}</sup>`);
+      s = s.replace(/([a-zA-Z0-9\]\)>])\^(Δn|-?\d*[+\-]|-?\d+|[a-dn])(?![A-Za-z])/g, (_, pre, e) => `${pre}<sup>${e.replace(/-/g, "−")}</sup>`);
       // 1c. Standalone trailing + or - on common monoatomic ions/electrons: H+, Na+, K+, Ag+, Li+, Cu+, Cl-, Br-, I-, F-, OH-, CN-
       s = s.replace(/(?<![A-Za-z0-9])(Na|Li|Ag|Cu|H|K)\+(?![A-Za-z0-9=])/g, "$1<sup>+</sup>");
       s = s.replace(/(?<![A-Za-z0-9])(NH4)\+/g, "NH<sub>4</sub><sup>+</sup>");
@@ -366,9 +372,9 @@
 
       // 3. Comprehensive chemical formula subscripts (HTML-tag-safe segment pass)
       // Processes only text outside <sup>...</sup>/<sub>...</sub> tags so exponents/tags are never corrupted
-      const segs = s.split(/(<(?:sup|sub)>[\s\S]*?<\/(?:sup|sub)>)/g);
+      const segs = s.split(/(<(?:sup|sub)>[\s\S]*?<\/(?:sup|sub)>|<\/?strong[^>]*>)/g);
       s = segs.map(seg => {
-        if (seg.startsWith("<sup") || seg.startsWith("<sub")) return seg;
+        if (seg.startsWith("<")) return seg;
         return seg.replace(
           /\b(?:TS|M|L|E|T|A|B|D|G|K|P|SN)\d+\b|(Al|Ag|As|Ba|Be|Br|Ca|Cl|Co|Cr|Cu|Fe|Hg|Li|Mg|Mn|Na|Ni|Pb|Sc|Si|Sn|Ti|Zn|[BCFHIKNOPS]|\)|\])(\d+)/g,
           (match, el, d) => {
